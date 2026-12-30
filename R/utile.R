@@ -185,7 +185,10 @@ listToDf <- function(liste, vars = NULL) {
       function(x) {
         vars_manquantes <- setdiff(vars, names(x))
         x[vars_manquantes] <- NA
-        x[vars_date] <- lapply(x[vars_date], as.Date)
+        x[vars_date] <- lapply(
+          x[vars_date],
+          function(x) if (length(x)) as.Date(x) else as.Date(NA)
+        )
         data.frame(
           x[vars],
           stringsAsFactors = FALSE
