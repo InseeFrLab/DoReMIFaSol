@@ -48,9 +48,15 @@ donnees_dispo <- function(recherche_init = NULL,
   annee_ref <- substr(affich$date_ref, 1, 4)
   affich$page <-
     mapply(
-      function(nom, annee) consulter(nom, annee, url_only = TRUE),
+      function(nom, annee) {
+        if (is.na(annee)) {
+          consulter(nom, url_only = TRUE)
+        } else {
+          consulter(nom, annee, url_only = TRUE)
+        }
+      },
       affich$nom,
-      ifelse(is.na(annee_ref), "dernier", annee_ref)
+      annee_ref
     )
   affich$page <-
     sprintf(
