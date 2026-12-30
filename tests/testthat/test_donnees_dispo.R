@@ -2,6 +2,8 @@
 # créée étant impossible (?)
 
 test_that("détecte paramètres incorrects", {
+
+  skip_if_not_installed("DT")
   
   expect_error(
     donnees_dispo(entrees = "dix"),

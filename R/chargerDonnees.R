@@ -19,12 +19,13 @@ chargerDonnees <- function(telechargementFichier, vars = NULL, ...) {
   if (is.null(telechargementFichier$result)) {
     if (!is.null(telechargementFichier$message)) {
       stop("Le t\u00e9l\u00e9chargement a rencontr\u00e9 un probl\u00e8me : erreur ", telechargementFichier$message)
-    } else if (telechargementFichier$type == "json" && file.exists(telechargementFichier$argsImport$fichier)) {
-      message <- jsonlite::read_json(telechargementFichier$argsImport$fichier)
-      stop("Le t\u00e9l\u00e9chargement a rencontr\u00e9 un probl\u00e8me : erreur ",  message$header$statut, " - ", message$header$message)
-    } else {
-      warning("Le t\u00e9l\u00e9chargement a rencontr\u00e9 un probl\u00e8me.")
+    } else if (identical(telechargementFichier$type, "json") &&
+               length(telechargementFichier$argsImport$fichier) &&
+               file.exists(telechargementFichier$argsImport$fichier[1])) {
+      json <- lire_json_api(telechargementFichier$argsImport$fichier[1])
+      verifier_statut_json(json)
     }
+    stop("Le t\u00e9l\u00e9chargement a rencontr\u00e9 un probl\u00e8me.")
   }
   
   ## unzip if necessary
@@ -60,12 +61,19 @@ chargerDonnees <- function(telechargementFichier, vars = NULL, ...) {
     )
 
   ## check the file to import exists
-  if (!all(file.exists(fichierAImporter)))
+  if (!length(fichierAImporter) || !all(file.exists(fichierAImporter)))
     stop("Le fichier de donn\u00e9es est introuvable.")
   ## import data
   if (telechargementFichier$type == "csv") {
     if (!is.null(vars)) {
-      listvar <- lapply(vars, function(x) readr::col_guess())
+      # Conserver les types d\u00e9clar\u00e9s dans le catalogue et ne deviner
+      # que les colonnes pour lesquelles aucun type n'est disponible.
+      cols <- telechargementFichier$argsImport$col_types
+      if (inherits(cols, "col_spec")) cols <- cols$cols
+      if (!is.list(cols)) cols <- list()
+      listvar <- lapply(vars, function(x) {
+        if (!is.null(cols[[x]])) cols[[x]] else readr::col_guess()
+      })
       names(listvar) <- vars
       colsOnly <- readr::cols_only()
       colsOnly$cols <- listvar
@@ -87,7 +95,7 @@ chargerDonnees <- function(telechargementFichier, vars = NULL, ...) {
     }
   } else if (telechargementFichier$type == "xlsx") {
     if (!is.null(telechargementFichier$argsImport$sheet) && telechargementFichier$argsImport$sheet != "__MELODI__") {
-      res <- as.data.frame(do.call(readxl::read_xlsx, telechargementFichier$argsImport))
+      res <- as.data.frame(do.call(readxl::read_xlsx, c(telechargementFichier$argsImport, ...)))
       } else {
       onglets <- readxl::excel_sheets(telechargementFichier$argsImport$path)
       if (!is.null(telechargementFichier$argsImport$sheet) && telechargementFichier$argsImport$sheet == "__MELODI__"){
@@ -137,44 +145,196 @@ chargerDonnees <- function(telechargementFichier, vars = NULL, ...) {
 
 }
 
-chargerDonneesJson <- function(fichier, nom = c("SIRENE_SIREN", "SIRENE_SIRET")) {
-  
-  donnees <- do.call(c, lapply(fichier, function(x) jsonlite::read_json(x)[[2]]))
+lire_json_api <- function(fichier) {
+  json <- tryCatch(
+    jsonlite::read_json(fichier),
+    error = function(e) {
+      stop("Impossible de lire la r\u00e9ponse JSON API (", fichier,
+           ") : ", e$message, call. = FALSE)
+    }
+  )
+  if (!is.list(json) || is.null(json$header) ||
+      length(json$header$statut) != 1 || is.na(json$header$statut)) {
+    stop("R\u00e9ponse JSON API invalide : ", fichier, call. = FALSE)
+  }
+  json
+}
+
+verifier_statut_json <- function(json) {
+  statut <- json$header$statut
+  if (statut != 200) {
+    message_api <- json$header$message
+    if (length(message_api) != 1 || is.na(message_api)) {
+      message_api <- "r\u00e9ponse API non r\u00e9ussie"
+    }
+    stop("Le t\u00e9l\u00e9chargement a rencontr\u00e9 un probl\u00e8me : erreur ",
+         statut, " - ", message_api, call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+json_total_nul <- function(json) {
+  total <- tryCatch(
+    suppressWarnings(as.numeric(json$header$total)),
+    error = function(e) NA_real_
+  )
+  length(total) == 1 && is.finite(total) && total == 0
+}
+
+rbind_or_empty <- function(x) {
+  x <- Filter(Negate(is.null), x)
+  if (!length(x)) return(data.frame())
+  if (!all(vapply(x, is.data.frame, logical(1)))) {
+    return(do.call(rbind, x))
+  }
+  if (length(x) == 1) return(x[[1]])
+
+  # Aligner les colonnes permet de combiner des pages dont les enregistrements
+  # ne contiennent pas exactement les m\u00eames champs.
+  noms <- unique(unlist(lapply(x, names), use.names = FALSE))
+  noms <- noms[!is.na(noms) & nzchar(noms)]
+  x <- lapply(x, function(df) {
+    for (nom in setdiff(noms, names(df))) {
+      df[[nom]] <- rep(NA, nrow(df))
+    }
+    df[noms]
+  })
+  do.call(rbind, x)
+}
+
+enregistrements_vers_dataframe <- function(enregistrements, nombre_champs,
+                                           champs_exclus = character()) {
+  if (!length(enregistrements)) return(data.frame())
+
+  # Conserver le sch\u00e9ma historique (les N premiers champs) tout en
+  # retrouvant les champs absents d'un enregistrement particulier.
+  champs <- unique(unlist(lapply(enregistrements, function(x) {
+    if (!is.list(x) || is.null(names(x))) return(character())
+    names(x)[seq_len(min(nombre_champs, length(x)))]
+  }), use.names = FALSE))
+  champs <- champs[!is.na(champs) & nzchar(champs)]
+  champs <- setdiff(champs, champs_exclus)
+  if (!length(champs)) {
+    return(data.frame(row.names = seq_along(enregistrements)))
+  }
+
+  lignes <- lapply(enregistrements, function(x) {
+    valeurs <- lapply(champs, function(champ) {
+      valeur <- x[[champ]]
+      if (is.null(valeur)) NA else valeur
+    })
+    names(valeurs) <- champs
+    data.frame(valeurs, stringsAsFactors = FALSE, check.names = FALSE)
+  })
+  rbind_or_empty(lignes)
+}
+
+json_tables_vides <- function(nom) {
+  switch(
+    nom,
+    SIRENE_SIREN = list(
+      unitesExistantes = data.frame(),
+      periodesUnitesLegales = data.frame()
+    ),
+    SIRENE_SIRET = list(
+      etablissement = data.frame(),
+      unitesExistantes = data.frame(),
+      adresseEtablissement = data.frame(),
+      adresse2Etablissement = data.frame(),
+      periodesEtablissement = data.frame()
+    ),
+    SIRENE_SIRET_LIENS = data.frame(),
+    stop("Type de donn\u00e9es JSON inconnu : ", nom)
+  )
+}
+
+chargerDonneesJson <- function(fichier, nom = "SIRENE_SIREN") {
+
+  if (length(nom) != 1 || is.na(nom) ||
+      !nom %in% c("SIRENE_SIREN", "SIRENE_SIRET", "SIRENE_SIRET_LIENS")) {
+    stop("Type de donn\u00e9es JSON inconnu : ", paste(nom, collapse = ", "))
+  }
+
+  champ_donnees <- switch(
+    nom,
+    SIRENE_SIREN = "unitesLegales",
+    SIRENE_SIRET = "etablissements",
+    SIRENE_SIRET_LIENS = "liensSuccession"
+  )
+  donnees <- do.call(
+    c,
+    lapply(fichier, function(x) {
+      json <- lire_json_api(x)
+      verifier_statut_json(json)
+      page <- json[[champ_donnees]]
+      if (is.null(page)) {
+        if (json_total_nul(json)) return(list())
+        stop("R\u00e9ponse JSON API incompl\u00e8te : ", x, call. = FALSE)
+      }
+      if (!is.list(page) ||
+          (length(page) && !is.null(names(page)) && any(nzchar(names(page))))) {
+        stop("R\u00e9ponse JSON API invalide : ", x, call. = FALSE)
+      }
+      if (!length(page) && !json_total_nul(json)) {
+        total <- tryCatch(
+          suppressWarnings(as.numeric(json$header$total)),
+          error = function(e) NA_real_
+        )
+        if (length(total) == 1 && is.finite(total) && total > 0) {
+          stop("R\u00e9ponse JSON API incompl\u00e8te : ", x, call. = FALSE)
+        }
+      }
+      page
+    })
+  )
+
+  if (!length(donnees)) return(json_tables_vides(nom))
   
   if (nom == "SIRENE_SIREN") {
     
-    unitesLegales <- lapply(donnees, function(x) data.frame(lapply(x[1:18], function(xx) ifelse(is.null(xx), NA, xx))))
-    unitesLegales <- list(
-      unitesExistantes = lapply(unitesLegales, function(x) if (is.null(x$unitePurgeeUniteLegale))
-        return(x))
-         )
-    unitesLegales <- lapply(unitesLegales, function(x) do.call(rbind, x))
+    unitesExistantes <- enregistrements_vers_dataframe(
+      donnees,
+      18,
+      champs_exclus = c(
+        "periodesUniteLegale", "unitePurgeeUniteLegale",
+        "activitePrincipaleNAF25UniteLegale"
+      )
+    )
     periodesUnitesLegales <- transformeListe(donnees, "siren", "periodesUniteLegale", 3)
-    periodesUnitesLegales <- do.call(rbind, periodesUnitesLegales)
+    periodesUnitesLegales <- rbind_or_empty(periodesUnitesLegales)
     
-    c(unitesLegales, list(periodesUnitesLegales = periodesUnitesLegales))
+    list(
+      unitesExistantes = unitesExistantes,
+      periodesUnitesLegales = periodesUnitesLegales
+    )
     
   } else if (nom == "SIRENE_SIRET") {
     
     ## table etablissements
-    etablissements <- lapply(donnees, function(x) data.frame(lapply(x[1:11], function(xx) ifelse(is.null(xx), NA, xx))))
-    etablissements <- do.call(rbind, etablissements)
+    etablissements <- enregistrements_vers_dataframe(
+      donnees,
+      11,
+      champs_exclus = c(
+        "uniteLegale", "adresseEtablissement", "adresse2Etablissement",
+        "periodesEtablissement", "activitePrincipaleNAF25Etablissement"
+      )
+    )
     ## table unitesLegales
     unitesLegales <- transformeListe(donnees, c("siret", "siren"), "uniteLegale", 2)
     unitesLegales <- list(
       unitesExistantes = lapply(unitesLegales, function(x) if (is.null(x$unitePurgeeUniteLegale))
         return(x))
     )
-    unitesLegales <- lapply(unitesLegales, function(x) do.call(rbind, x))
+    unitesLegales <- lapply(unitesLegales, function(x) rbind_or_empty(x))
     ## table adresseEtablissement
     adresseEtablissement <- transformeListe(donnees, c("siret", "siren"), "adresseEtablissement", 2)
-    adresseEtablissement <- do.call(rbind, adresseEtablissement)
+    adresseEtablissement <- rbind_or_empty(adresseEtablissement)
     ## table adresse2Etablissement
     adresse2Etablissement <- transformeListe(donnees, c("siret", "siren"), "adresse2Etablissement", 2)
-    adresse2Etablissement <- do.call(rbind, adresse2Etablissement)
+    adresse2Etablissement <- rbind_or_empty(adresse2Etablissement)
     ## table periodesEtablissement
     periodesEtablissement <- transformeListe(donnees, c("siret", "siren"), "periodesEtablissement", 3)
-    periodesEtablissement <- do.call(rbind, periodesEtablissement)
+    periodesEtablissement <- rbind_or_empty(periodesEtablissement)
 
     list(
       etablissement         = etablissements,
@@ -186,19 +346,20 @@ chargerDonneesJson <- function(fichier, nom = c("SIRENE_SIREN", "SIRENE_SIRET"))
 
   } else if (nom == "SIRENE_SIRET_LIENS") {
     
-    # agrege sirets
-    res <- do.call(
-      rbind,
-      lapply(donnees, as.data.frame, stringsAsFactors = FALSE)
-    )
+    # agrege sirets en alignant les champs pr\u00e9sents sur chaque page
+    res <- enregistrements_vers_dataframe(donnees, Inf)
     
-    # convertit date-time
-    res$dateLienSuccession <- as.Date(res$dateLienSuccession)
-    res$dateDernierTraitementLienSuccession <-
-      as.POSIXct(
-        res$dateDernierTraitementLienSuccession,
-        format = "%Y-%m-%dT%H:%M:%S"
-      )
+    # convertit date-time lorsqu'elles sont pr\u00e9sentes
+    if (!is.null(res$dateLienSuccession)) {
+      res$dateLienSuccession <- as.Date(res$dateLienSuccession)
+    }
+    if (!is.null(res$dateDernierTraitementLienSuccession)) {
+      res$dateDernierTraitementLienSuccession <-
+        as.POSIXct(
+          res$dateDernierTraitementLienSuccession,
+          format = "%Y-%m-%dT%H:%M:%S"
+        )
+    }
     
     res
     
@@ -208,13 +369,36 @@ chargerDonneesJson <- function(fichier, nom = c("SIRENE_SIREN", "SIRENE_SIRET"))
 
 ## liste de liste en data.frame
 transformeListe <- function(liste, identifiant, nomTable, niveau = 2:3) {
-  if (niveau == 2) {
-    don <- lapply(liste, function(x) return(list(id = x[identifiant], table = lapply(x[[nomTable]], function(xx) ifelse(is.null(xx), NA, xx)))))
-    don <- lapply(don, function(x) data.frame(x$id, x$table))
-  } else {
-    don <- lapply(liste, function(x) return(list(id = x[identifiant], table = lapply(x[[nomTable]], function(x) lapply(x, function(xx) ifelse(is.null(xx), NA, xx))))))
-    don <- lapply(don, function(x) do.call(rbind, lapply(x$table, function(xx) data.frame(x$id, xx))))
-  }
-  return(don)
+  lapply(liste, function(x) {
+    table <- x[[nomTable]]
+    if (!length(table)) return(data.frame())
+
+    ids <- lapply(identifiant, function(id) {
+      valeur <- x[[id]]
+      if (is.null(valeur)) NA else valeur
+    })
+    names(ids) <- identifiant
+    lignes <- list()
+
+    ajouter_ligne <- function(enregistrement) {
+      valeurs <- c(
+        ids,
+        lapply(enregistrement, function(xxx) {
+          if (is.null(xxx)) NA else xxx
+        })
+      )
+      lignes[[length(lignes) + 1L]] <<-
+        data.frame(valeurs, stringsAsFactors = FALSE, check.names = FALSE)
+    }
+
+    # Les objets SIRENE (uniteLegale, adresses) sont des listes nomm\u00e9es
+    # repr\u00e9sentant un enregistrement ; les p\u00e9riodes sont des tableaux.
+    if (!is.null(names(table)) && any(nzchar(names(table)))) {
+      ajouter_ligne(table)
+    } else {
+      for (xx in table) ajouter_ligne(xx)
+    }
+    rbind_or_empty(lignes)
+  })
 }
 

@@ -33,9 +33,13 @@ telechargerFichier <- function(donnees, date=NULL, telDir=getOption("doremifasol
     telDir <- tempdir()
     cache <- TRUE
   } else {
-    dir.exists(telDir) || dir.create(telDir)
+    if (!dir.exists(telDir) && !dir.create(telDir, recursive = TRUE)) {
+      stop("Impossible de cr\u00e9er le r\u00e9pertoire de t\u00e9l\u00e9chargement : ", telDir)
+    }
   }
-  
+
+  api_error <- NULL
+
   ## télécharge les fichiers csv, xls, xlsx...
   if (!caract$api_rest) {
     if (!caract$disponible)
@@ -57,26 +61,9 @@ telechargerFichier <- function(donnees, date=NULL, telDir=getOption("doremifasol
     dl <- NULL
     
     if (!file.exists(nomFichier) || force) {
-      res <- tryCatch(
-        httr2::req_perform(
-          httr2::request(caract$lien) |>
-            httr2::req_progress() |>
-            httr2::req_error(is_error = \(resp) FALSE),
-          path = nomFichier
-        ),
-        error = function(e) stop("\u00c9chec du t\u00e9l\u00e9chargement : ", e$message)
-      )
-      if (httr2::resp_status(res) == 200) {
-        dl <- 0
-      } else {
-        file.remove(nomFichier)
-        return(
-          list(
-            resultat = dl,
-            message = httr2::resp_status(res)
-          )
-        )
-      }
+      telechargement <- telecharger_fichier_http(caract$lien, nomFichier)
+      if (is.null(telechargement$result)) return(telechargement)
+      dl <- 0
       if (tools::md5sum(nomFichier) != caract$md5) {
         warning("Fichier sur insee.fr modifi\u00e9 ou corruption lors du t\u00e9l\u00e9chargement.")
       }
@@ -86,15 +73,9 @@ telechargerFichier <- function(donnees, date=NULL, telDir=getOption("doremifasol
       if (cache) {
         message("Aucun r\u00e9pertoire d'importation n'est d\u00e9fini. Les donn\u00e9es utilis\u00e9es sont stock\u00e9es dans le dossier: ", telDir)}
       message("Les donn\u00e9es doivent \u00eatre mises \u00e0 jour.")
-      res <- tryCatch(
-        httr2::req_perform(
-          httr2::request(caract$lien) |>
-            httr2::req_progress() |>
-            httr2::req_error(is_error = \(resp) FALSE),
-          path = nomFichier
-        )
-      )
-      if (httr2::resp_status(res) == 200) dl <- 0
+      telechargement <- telecharger_fichier_http(caract$lien, nomFichier)
+      if (is.null(telechargement$result)) return(telechargement)
+      dl <- 0
     } else {
       dl <- 0
       message("Donn\u00e9es d\u00e9j\u00e0 pr\u00e9sentes dans ", shQuote(telDir), ", pas de nouveau t\u00e9l\u00e9chargement.")
@@ -145,8 +126,13 @@ telechargerFichier <- function(donnees, date=NULL, telDir=getOption("doremifasol
     token <- Sys.getenv("INSEE_API_TOKEN")
     
     timestamp <- format(Sys.time(), "%Y%m%d%H%M%S")
-    dossier_json <- paste0(telDir, "/json_API_", caract$nom, "_", timestamp, "_", genererSuffixe(4))
-    dir.create(dossier_json)
+    dossier_json <- file.path(
+      telDir,
+      paste0("json_API_", caract$nom, "_", timestamp, "_", genererSuffixe(4))
+    )
+    if (!dir.create(dossier_json, recursive = TRUE)) {
+      stop("Impossible de cr\u00e9er le r\u00e9pertoire JSON : ", dossier_json)
+    }
     writeLines(
       utils::URLdecode(httr2::url_modify(caract$lien, query = argsApi)),
       file.path(dossier_json, "requete.txt")
@@ -158,44 +144,57 @@ telechargerFichier <- function(donnees, date=NULL, telDir=getOption("doremifasol
       argsApi[["nombre"]] <- 0
       url <- httr2::url_modify(caract$lien, query = argsApi)
       res <- tryCatch(
-        httr2::req_perform(
-          httr2::request(url) |>
-            httr2::req_headers(
-              accept = "application/json;charset=utf-8;qs=1",
-              `X-INSEE-Api-Key-Integration` = token
-            ) |>
-            httr2::req_error(is_error = \(resp) FALSE)
-        ),
-        error = function(e) message(e$message)
+        httr2::req_perform(request_api_sirene(url, token)),
+        error = function(e) stop("\u00c9chec de la requ\u00eate API : ", e$message)
       )
-      total <- tryCatch(httr2::resp_body_json(res)[[1]]$total,
-                        error = function(e) return(NULL))
-      if (is.null(total))
-        total <- 0
+      statut <- if (is.null(res)) 429 else httr2::resp_status(res)
+      if (statut != 200 && statut != 404) {
+        return(list(result = NULL, message = statut))
+      }
+      total <- if (statut == 404) {
+        0
+      } else {
+        tryCatch(httr2::resp_body_json(res)$header$total, error = function(e) NULL)
+      }
     } else {
       total <- argsApi[["nombre"]]
     }
+    total <- valider_total_api(total)
     argsApi[["nombre"]] <- min(total, 1000)
     if (total > 1000)
       argsApi[["curseur"]] <- "*"
     nombrePages <- ceiling(total/1000)
     url <- httr2::url_modify(caract$lien, query = argsApi)
     fichierAImporter <- sprintf("%s/results_%06i.json", dossier_json, 1)
-    res <- requeteApiSirene(url = url, fichier = fichierAImporter, token = token,
-                            nbTentatives = 400)
-    resultat <- if (is.null(res)) 429 else httr2::resp_status(res)
-    if (nombrePages > 1) {
+    res <- requeteApiSirene(url = url, fichier = fichierAImporter, token = token)
+    statut <- if (is.null(res)) 429 else httr2::resp_status(res)
+    resultat <- statut
+    if (statut != 200) {
+      api_error <- statut
+    } else if (nombrePages > 1) {
       for (k in 2:nombrePages) {
-        argsApi[["curseur"]] <- httr2::resp_body_json(res)$header$curseurSuivant
+        corps <- tryCatch(httr2::resp_body_json(res), error = function(e) NULL)
+        curseur <- corps$header$curseurSuivant
+        if (length(curseur) != 1 || is.na(curseur) ||
+            !nzchar(as.character(curseur))) {
+          api_error <- "R\u00e9ponse API sans curseur suivant."
+          break
+        }
+        argsApi[["curseur"]] <- curseur
         url <- httr2::url_modify(caract$lien, query = argsApi)
-        fichierAImporter <- c(fichierAImporter, sprintf("%s/results_%06i.json", dossier_json, k))
-        res <- requeteApiSirene(url, fichierAImporter, token, 400)
-        resultat <- c(resultat, if (is.null(res)) 429 else httr2::resp_status(res))
+        fichier_page <- sprintf("%s/results_%06i.json", dossier_json, k)
+        fichierAImporter <- c(fichierAImporter, fichier_page)
+        res <- requeteApiSirene(url, fichier_page, token)
+        statut <- if (is.null(res)) 429 else httr2::resp_status(res)
+        resultat <- c(resultat, statut)
+        if (statut != 200) {
+          api_error <- statut
+          break
+        }
       }
     }
     dl <- NULL
-    if (all(resultat == 200) & total > 0)
-      dl <- 0
+    if (is.null(api_error) && all(resultat == 200)) dl <- 0
     argsImport <- list(fichier = fichierAImporter, nom = caract$nom)
     fileArchive <- NULL
     
@@ -204,6 +203,7 @@ telechargerFichier <- function(donnees, date=NULL, telDir=getOption("doremifasol
   invisible(
     list(
       result      = dl,
+      message     = api_error,
       lien        = caract$lien,
       zip         = caract$zip,
       big_zip     = caract$big_zip,
@@ -217,37 +217,94 @@ telechargerFichier <- function(donnees, date=NULL, telDir=getOption("doremifasol
   
 }
 
+telecharger_fichier_http <- function(url, destination) {
+  temporaire <- tempfile(
+    pattern = ".telechargement-",
+    tmpdir = dirname(destination)
+  )
+  on.exit(unlink(temporaire), add = TRUE)
+
+  res <- tryCatch(
+    httr2::req_perform(request_fichier(url), path = temporaire),
+    error = function(e) {
+      stop("\u00c9chec du t\u00e9l\u00e9chargement : ", e$message, call. = FALSE)
+    }
+  )
+  statut <- httr2::resp_status(res)
+  if (statut != 200) return(list(result = NULL, message = statut))
+  if (!file.exists(temporaire)) {
+    writeBin(httr2::resp_body_raw(res), temporaire)
+  }
+
+  # Ne pas detruire un cache valide si le nouveau fichier ne peut pas etre
+  # ecrit. Le fichier temporaire est sur le meme disque que la destination.
+  if (file.exists(destination)) {
+    if (!file.copy(temporaire, destination, overwrite = TRUE)) {
+      stop("Impossible de remplacer le fichier telecharge : ", destination,
+           call. = FALSE)
+    }
+  } else if (!file.rename(temporaire, destination)) {
+    if (!file.copy(temporaire, destination, overwrite = TRUE)) {
+      stop("Impossible d'enregistrer le fichier telecharge : ", destination,
+           call. = FALSE)
+    }
+  }
+  list(result = 0, message = NULL)
+}
+
+valider_total_api <- function(total) {
+  total <- tryCatch(suppressWarnings(as.numeric(total)), error = function(e) NA_real_)
+  if (length(total) != 1 || !is.finite(total) || total < 0 || total != floor(total)) {
+    stop("Le nombre de r\u00e9sultats API est invalide.", call. = FALSE)
+  }
+  total
+}
+
 genererSuffixe <- function(longueur) {
   liste <- c(0:9, letters, LETTERS)
   paste(sample(liste, longueur, replace = TRUE), collapse = "")
 }
 
-requeteApiSirene <- function(url, fichier, token, nbTentatives) {
-  # la requête est construite une seule fois (progress + pas d'erreur sur 4xx/5xx)
-  req <- httr2::request(url) |>
-    httr2::req_headers(
-      accept = "application/json;charset=utf-8;qs=1",
-      `X-INSEE-Api-Key-Integration` = token
-    ) |>
-    httr2::req_progress() |>
-    httr2::req_error(is_error = \(resp) FALSE)
+request_fichier <- function(url) {
+  req <- httr2::request(url)
+  req <- httr2::req_progress(req)
+  req <- httr2::req_timeout(req, 300)
+  httr2::req_error(req, is_error = function(resp) FALSE)
+}
 
-  # retente sur 429 (trop de requêtes) ou sur erreur réseau (res NULL)
-  count <- 0
-  repeat {
-    res <- tryCatch(
-      httr2::req_perform(req, path = tail(fichier, 1)),
-      error = function(e) {
-        message(e$message)
-        NULL
-      }
-    )
-    if (is.null(res) || httr2::resp_status(res) != 429) break
-    if (count >= nbTentatives) break
-    message("Trop de requ\u00eates, patienter 10 secondes...")
-    Sys.sleep(10)
-    message("Nouvelle tentative...")
-    count <- count + 1
-  }
-  res
+request_api_sirene <- function(
+    url, token,
+    nbTentatives = getOption("doremifasol.api_retries", 5)) {
+  req <- httr2::request(url)
+  req <- httr2::req_headers(
+    req,
+    accept = "application/json;charset=utf-8;qs=1",
+    `X-INSEE-Api-Key-Integration` = token
+  )
+  req <- httr2::req_progress(req)
+  req <- httr2::req_timeout(req, 60)
+  req <- httr2::req_retry(
+    req,
+    max_tries = nbTentatives,
+    max_seconds = getOption("doremifasol.api_retry_seconds", 300),
+    retry_on_failure = TRUE,
+    is_transient = function(resp) {
+      statut <- httr2::resp_status(resp)
+      statut == 429 || statut >= 500
+    }
+  )
+  httr2::req_error(req, is_error = function(resp) FALSE)
+}
+
+requeteApiSirene <- function(
+    url, fichier, token,
+    nbTentatives = getOption("doremifasol.api_retries", 5)) {
+  req <- request_api_sirene(url, token, nbTentatives)
+  tryCatch(
+    httr2::req_perform(req, path = fichier),
+    error = function(e) {
+      message(e$message)
+      NULL
+    }
+  )
 }

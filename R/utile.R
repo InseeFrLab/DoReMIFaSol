@@ -50,7 +50,10 @@ ld_complet <- function() {
 #' @keywords internal
 
 infosDonnees <- function(donnees, date = NULL, silencieux = FALSE) {
-  
+
+  if (length(donnees) != 1 || is.na(donnees)) {
+    stop("Le param\u00e8tre donnees doit \u00eatre un identifiant unique.")
+  }
   donnees <- toupper(donnees) # pour rendre insensible à la casse
   ld_c <- ld_complet()
   liste_nom <- toupper(vapply(ld_c, `[[`, "nom", FUN.VALUE = character(1)))
@@ -72,41 +75,76 @@ infosDonnees <- function(donnees, date = NULL, silencieux = FALSE) {
 
   }
 
+  if (!is.null(date) && (length(date) != 1 || is.na(date))) {
+    stop("La date sp\u00e9cifi\u00e9e est invalide.")
+  }
+
+  # Pour les API, date est un param\u00e8tre de requ\u00eate et non un mill\u00e9sime
+  # du catalogue.
+  if (length(res) == 1 && isTRUE(res[[1]]$api_rest)) return(res[[1]])
+
   # 2 - gestion millésimes
 
   possible <- millesimesDisponibles(donnees)
-
-  if (!is.null(date) && tolower(date) == "dernier") {
-    date <- sort(possible, decreasing = TRUE)[1]
-    if (!silencieux) {
-      message(
-        "S\u00e9lection automatique des donn\u00e9es les plus r\u00e9centes ",
-        "(date = ", date, ")."
-      )
+  dates_possibles <- lapply(res, function(x) {
+    if (is.null(x$date_ref)) return(as.Date(NA))
+    if (inherits(x$date_ref, "Date")) return(x$date_ref)
+    if (is.numeric(x$date_ref)) {
+      return(as.Date(x$date_ref, origin = "1970-01-01"))
     }
-  }
+    as.Date(x$date_ref)
+  })
+  dates_possibles <- do.call(c, dates_possibles)
 
-  select <- 1
-  
-  if (length(possible) > 1) {
-
-    if (is.null(date)) {
+  if (is.null(date)) {
+    if (length(res) > 1) {
       stop(
         "Il faut sp\u00e9cifier une date de r\u00e9f\u00e9rence pour ces donn\u00e9es.\n",
         "  Valeurs possibles : ", toString(sort(possible))
       )
     }
-    
-    dates_possibles <- as.Date(sapply(res, `[[`, "date_ref"), origin = "1970-01-01")
-    if (nchar(date) == 4) {
-      select <- which(format(dates_possibles, "%Y") == as.character(date))
+    return(res[[1]])
+  }
+
+  date_est_annee <- FALSE
+  if (inherits(date, "Date")) {
+    date_demande <- date
+  } else {
+    date_texte <- as.character(date)
+    if (tolower(date_texte) == "dernier") {
+      if (!length(dates_possibles) || all(is.na(dates_possibles))) {
+        stop("Aucune date de r\u00e9f\u00e9rence n'est disponible pour ces donn\u00e9es.")
+      }
+      date_demande <- max(dates_possibles, na.rm = TRUE)
+      if (!silencieux) {
+        message(
+          "S\u00e9lection automatique des donn\u00e9es les plus r\u00e9centes ",
+          "(date = ", as.character(date_demande), ")."
+        )
+      }
+    } else if (grepl("^[0-9]{4}$", date_texte)) {
+      date_est_annee <- TRUE
     } else {
-      select <- which(dates_possibles == as.Date(date, format = "%d/%m/%Y"))
+      date_demande <- as.Date(date_texte, format = "%d/%m/%Y")
+      if (is.na(date_demande)) {
+        date_demande <- as.Date(date_texte, format = "%Y-%m-%d")
+      }
+      if (is.na(date_demande)) {
+        date_demande <- as.Date(date_texte, format = "%Y/%m/%d")
+      }
+      if (is.na(date_demande)) stop("La date sp\u00e9cifi\u00e9e est invalide.")
     }
-  
-    if (!length(select)) stop("La date sp\u00e9cifi\u00e9e n'est pas disponible.")
-    if (length(select) > 1) stop("Donn\u00e9es infra-annuelles a priori. Mieux sp\u00e9cifier la date de r\u00e9f\u00e9rence.")
-    
+  }
+
+  if (date_est_annee) {
+    select <- which(format(dates_possibles, "%Y") == date_texte)
+  } else {
+    select <- which(dates_possibles == date_demande)
+  }
+
+  if (!length(select)) stop("La date sp\u00e9cifi\u00e9e n'est pas disponible.")
+  if (length(select) > 1) {
+    stop("Donn\u00e9es infra-annuelles a priori. Mieux sp\u00e9cifier la date de r\u00e9f\u00e9rence.")
   }
 
   res[[select]]

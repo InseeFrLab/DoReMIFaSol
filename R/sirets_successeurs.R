@@ -70,20 +70,21 @@ sucesseurs_quiet <- function(sirets, ...) {
     )
   
   # appel API via doremifasol (si 404 -> data.frame vide)
-  dl <- telechargerFichier(
-    "SIRENE_SIRET_LIENS",
-    argsApi = list(q = query, tri = "successeur"),
-    ...
-  )
   tab <- tryCatch(
-    chargerDonnees(dl),
+    {
+      dl <- telechargerFichier(
+        "SIRENE_SIRET_LIENS",
+        argsApi = list(q = query, tri = "successeur"),
+        ...
+      )
+      chargerDonnees(dl)
+    },
     error = function(e) {
-      # 404 (aucun successeur) : chargerDonnees ne trouve pas de données
-      if (grepl("erreur 404|est introuvable", e$message))
+      # 404 (aucun successeur) : retourner un data.frame vide
+      if (grepl("erreur 404", e$message, fixed = TRUE)) {
         return(data.frame())
-      else {
-        return(NULL)
       }
+      stop(e)
     }
   )
 }
