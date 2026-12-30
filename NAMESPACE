@@ -2,6 +2,7 @@
 
 S3method(print,insee_data_frame)
 export(chargerDonnees)
+export(chat_doremifasol)
 export(consulter)
 export(donnees_dispo)
 export(millesimesDisponibles)

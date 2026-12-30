@@ -44,6 +44,36 @@ Cela permet notamment de connaître les identifiants (noms courts) et millésime
 
 _Le package a vocation à intégrer de nouveaux jeux de données dès qu'ils sont mis en ligne. Ce processus n'est toutefois pas automatisé. Voir la section **<a href=#contribuer>Contribuer</a>** pour suggérer l'ajout de nouvelles données._
 
+### Assistant IA (optionnel)
+
+Avec `ellmer` installé, vous pouvez créer un chat qui recherche dans le catalogue local et, éventuellement, utilise le serveur MCP Insee McpDiffusion :
+
+```r
+library(doremifasol)
+
+chat <- chat_doremifasol()
+chat$chat("Quelles données permettent d'étudier les prénoms ?")
+```
+
+Le chat par défaut utilise Anthropic et nécessite vos identifiants Anthropic. Vous pouvez également passer un chat ellmer existant ou un autre fournisseur via `...` :
+
+```r
+chat <- chat_doremifasol(
+  chat = ellmer::chat_openai(),
+  mcp = TRUE
+)
+```
+
+Utilisez `mcp = FALSE` pour une recherche limitée au catalogue, sans McpDiffusion ou `mcptools`. Le serveur McpDiffusion est en version bêta et son index de recherche peut être obsolète ; le chat est invité à vérifier les identifiants des jeux de données avec `ld_complet()` avant le téléchargement.
+
+Les téléchargements ne sont pas exposés au modèle par défaut. Pour autoriser explicitement le modèle à télécharger des données, utilisez :
+
+```r
+chat <- chat_doremifasol(allow_download = TRUE)
+```
+
+Les objets téléchargés sont affectés dans l’environnement R appelant sous des noms tels que `donnees_ds_prenom` ; les objets existants ne sont pas écrasés. Les valeurs chargées par l’outil local de téléchargement ne sont pas renvoyées au modèle. Les outils d’observation MCP renvoient, eux, leurs résultats au modèle.
+
 ### Exemples d'usages
 
 #### Utiliser Melodi pour récupérer le fichier des prénoms
@@ -145,6 +175,36 @@ You may begin by exploring interactively [which data](https://inseefrlab.github.
 This is also a way to find out the identifiers (short names) and years to be passed as parameters to the downloading functions.
 
 _New data sources can be added to the package as soon as they are available online. However, this process is not automated. See the **<a href=#contributing>Contributing</a>** section for suggesting package administrators to add new sources._
+
+### AI Assistant (optional)
+
+With `ellmer` installed, you can create a chat that searches the local catalogue and, optionally, uses the Insee McpDiffusion MCP server:
+
+```r
+library(doremifasol)
+
+chat <- chat_doremifasol()
+chat$chat("Which datasets can be used to study first names?")
+```
+
+The default chat uses Anthropic and requires your Anthropic credentials. You can also pass an existing ellmer chat or another provider through `...`:
+
+```r
+chat <- chat_doremifasol(
+  chat = ellmer::chat_openai(),
+  mcp = TRUE
+)
+```
+
+Use `mcp = FALSE` for catalogue-only search without McpDiffusion or `mcptools`. The McpDiffusion server is beta and its search index may be stale; the chat is instructed to verify dataset identifiers against `ld_complet()` before downloading.
+
+Downloads are not exposed to the model by default. To explicitly allow the model to download data, use:
+
+```r
+chat <- chat_doremifasol(allow_download = TRUE)
+```
+
+Downloaded objects are assigned in the calling R environment under names such as `donnees_ds_prenom`; existing objects are not overwritten. Values loaded by the local download tool are not returned to the model. MCP observation tools do return their results to the model.
 
 ### A few examples
 
