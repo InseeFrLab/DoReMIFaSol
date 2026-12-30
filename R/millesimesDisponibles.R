@@ -19,6 +19,13 @@ millesimesDisponibles <- function(donnees) {
   dates <- do.call(c, lapply(liste_possible, `[[`, "date_ref"))
   if (length(dates) == 0)
     return(character(0))
+  if (!inherits(dates, "Date")) {
+    if (is.numeric(dates)) {
+      dates <- as.Date(dates, origin = "1970-01-01")
+    } else {
+      dates <- as.Date(dates)
+    }
+  }
   annees <- format(dates, "%Y")
   if (!any(duplicated(annees)))
     annees

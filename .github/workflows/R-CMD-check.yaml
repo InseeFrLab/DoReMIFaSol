@@ -31,7 +31,7 @@ jobs:
       R_REMOTES_NO_ERRORS_FROM_WARNINGS: true
       RSPM: ${{ matrix.rspm }}
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
-      CURLOPT_TIMEOUT: 0
+      CURLOPT_TIMEOUT: 300
 
     steps:
       - uses: actions/checkout@v5
@@ -103,7 +103,7 @@ jobs:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       INSEE_API_TOKEN: ${{ secrets.INSEE_API_TOKEN }}
       DOREMI_INTEGRATION: "true"
-      CURLOPT_TIMEOUT: 0
+      CURLOPT_TIMEOUT: 300
 
     steps:
       - uses: actions/checkout@v5

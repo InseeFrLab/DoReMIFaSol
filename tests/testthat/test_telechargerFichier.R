@@ -33,7 +33,10 @@ test_that("Échec du téléchargement pour nom non existant", {
 ## fichier non existant, marqué non disponible
 test_that("Échec du téléchargement car fichier marqué non disponible", {
   skip_unless_integration()
-  expect_error(telechargerFichier("TEST_BPE_NEXIST", "Fichier non disponible au téléchargement."))
+  expect_error(
+    telechargerFichier("TEST_BPE_NEXIST"),
+    "Fichier non disponible au téléchargement."
+  )
 })
 ## spécification du dossier de stockage
 test_that("Spécification du dossier de stockage", {
