@@ -55,7 +55,9 @@ chat <- chat_doremifasol()
 chat$chat("Quelles données permettent d'étudier les prénoms ?")
 ```
 
-Le chat par défaut utilise Anthropic et nécessite vos identifiants Anthropic. Vous pouvez également passer un chat ellmer existant ou un autre fournisseur via `...` :
+Par défaut, le chat utilise l’API compatible OpenAI du SSP Cloud. Définissez `LLM_API_KEY` avec votre token et `LLM_API_MODEL` avec le nom du modèle, par exemple dans `.Renviron`. L’URL peut être configurée avec `LLM_API_URL` ; sa valeur par défaut est `https://llm.lab.sspcloud.fr/api`.
+
+Vous pouvez également passer un chat ellmer existant ou un autre fournisseur via `...` :
 
 ```r
 chat <- chat_doremifasol(
@@ -187,7 +189,9 @@ chat <- chat_doremifasol()
 chat$chat("Which datasets can be used to study first names?")
 ```
 
-The default chat uses Anthropic and requires your Anthropic credentials. You can also pass an existing ellmer chat or another provider through `...`:
+By default, the chat uses the SSP Cloud OpenAI-compatible API. Set `LLM_API_KEY` to your token and `LLM_API_MODEL` to the model name, for example in `.Renviron`. The endpoint can be configured with `LLM_API_URL`; its default is `https://llm.lab.sspcloud.fr/api`.
+
+You can also pass an existing ellmer chat or another provider through `...`:
 
 ```r
 chat <- chat_doremifasol(
