@@ -18,6 +18,7 @@ Imports: readr, readxl, httr2, jsonlite, curl
 Suggests: 
     ellmer (>= 0.5.2),
     mcptools,
+    withr,
     arrow,
     DT,
     tidyverse,
@@ -35,4 +36,4 @@ Encoding: UTF-8
 URL: https://InseeFrLab.github.io/DoReMIFaSol, https://github.com/InseeFrLab/DoReMIFaSol
 BugReports: https://github.com/InseeFrLab/DoReMIFaSol/issues
 VignetteBuilder: knitr
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.2

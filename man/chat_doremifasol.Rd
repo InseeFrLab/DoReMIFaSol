@@ -13,8 +13,10 @@ chat_doremifasol(
 )
 }
 \arguments{
-\item{chat}{an existing \link[ellmer:Chat]{ellmer::Chat}, or \code{NULL} to create one with
-\code{\link[ellmer:chat_anthropic]{ellmer::chat_anthropic()}}.}
+\item{chat}{an existing \link[ellmer:Chat]{ellmer::Chat}, or \code{NULL} to create one with the
+OpenAI-compatible SSP Cloud API. Set \code{LLM_API_KEY} to your token and
+\code{LLM_API_MODEL} to the model name. The endpoint defaults to
+\verb{https://llm.lab.sspcloud.fr/api} and can be overridden with \code{LLM_API_URL}.}
 
 \item{mcp}{logical: add Insee McpDiffusion tools?}
 
@@ -24,8 +26,8 @@ chat_doremifasol(
 \item{allow_download}{logical: allow the model to download data? Defaults to
 \code{FALSE} to avoid downloads without explicit user approval.}
 
-\item{...}{arguments passed to \code{\link[ellmer:chat_anthropic]{ellmer::chat_anthropic()}} when creating a
-chat (for example \code{model}, \code{credentials}, or \code{api_key}).}
+\item{...}{arguments passed to \code{\link[ellmer:chat_openai_compatible]{ellmer::chat_openai_compatible()}} when
+creating a chat (for example \code{model}, \code{base_url}, or \code{credentials}).}
 }
 \value{
 The \link[ellmer:Chat]{ellmer::Chat}, modified in place.

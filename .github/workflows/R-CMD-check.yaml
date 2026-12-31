@@ -102,6 +102,8 @@ jobs:
       RSPM: "https://packagemanager.posit.co/cran/__linux__/noble/latest"
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       INSEE_API_TOKEN: ${{ secrets.INSEE_API_TOKEN }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_API_MODEL: ${{ secrets.LLM_API_MODEL }}
       DOREMI_INTEGRATION: "true"
       CURLOPT_TIMEOUT: 300
 

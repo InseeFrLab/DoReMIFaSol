@@ -10,6 +10,18 @@ app_maybe <- function() {
   check_configuration()
 }
 
+skip_if_no_llm <- function() {
+  variables <- c("LLM_API_KEY", "LLM_API_MODEL")
+  manquantes <- variables[!nzchar(Sys.getenv(variables))]
+  if (!length(manquantes)) {
+    return(invisible(TRUE))
+  }
+  testthat::skip(paste(
+    "Environment variable(s) not defined:",
+    paste(manquantes, collapse = ", ")
+  ))
+}
+
 check_configuration <- function() {
   skip_if_offline("api.insee.fr")
   skip_if_not_installed("httpuv")

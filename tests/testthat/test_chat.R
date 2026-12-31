@@ -1,5 +1,55 @@
 library(doremifasol)
 
+test_that("le chat par défaut utilise l'API OpenAI compatible du SSP Cloud", {
+  skip_if_not_installed("ellmer")
+  withr::local_envvar(
+    LLM_API_URL = "https://llm.example/api",
+    LLM_API_KEY = "test-token",
+    LLM_API_MODEL = "test-model"
+  )
+  chat <- chat_doremifasol(mcp = FALSE)
+
+  expect_s3_class(chat, "Chat")
+  expect_equal(chat$get_provider()@base_url, "https://llm.example/api")
+  expect_equal(chat$get_provider()@credentials(), "test-token")
+  expect_equal(chat$get_model(), "test-model")
+})
+
+test_that("l'URL du SSP Cloud est configurable et possède une valeur par défaut", {
+  skip_if_not_installed("ellmer")
+  withr::local_envvar(
+    LLM_API_URL = NA,
+    LLM_API_KEY = "test-token",
+    LLM_API_MODEL = "test-model"
+  )
+  chat <- chat_doremifasol(mcp = FALSE)
+  expect_equal(
+    chat$get_provider()@base_url,
+    "https://llm.lab.sspcloud.fr/api"
+  )
+})
+
+test_that("le jeton et le modèle sont nécessaires pour le chat par défaut", {
+  withr::local_envvar(LLM_API_KEY = NA, LLM_API_MODEL = "test-model")
+  expect_error(chat_doremifasol(mcp = FALSE), "LLM_API_KEY")
+
+  withr::local_envvar(LLM_API_KEY = "test-token", LLM_API_MODEL = NA)
+  expect_error(chat_doremifasol(mcp = FALSE), "LLM_API_MODEL")
+})
+
+test_that("le chat SSP Cloud répond à une requête locale", {
+  skip_if_not_installed("ellmer")
+  skip_unless_integration()
+  skip_if_no_llm()
+
+  chat <- chat_doremifasol(mcp = FALSE)
+  reponse <- chat$chat(
+    "Search the local catalogue for first-name data. Reply with one dataset identifier only."
+  )
+  expect_type(reponse, "character")
+  expect_true(nzchar(reponse))
+})
+
 test_that("les outils locaux sont enregistrés sans téléchargement par défaut", {
   skip_if_not_installed("ellmer")
   chat <- suppressWarnings(ellmer::chat_openai(api_key = "test"))

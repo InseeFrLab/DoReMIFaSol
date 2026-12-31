@@ -7,15 +7,17 @@
 #' The local catalogue remains the source of truth for downloads. MCP results
 #' are never copied automatically into that catalogue.
 #'
-#' @param chat an existing [ellmer::Chat], or `NULL` to create one with
-#'   [ellmer::chat_anthropic()].
+#' @param chat an existing [ellmer::Chat], or `NULL` to create one with the
+#'   OpenAI-compatible SSP Cloud API. Set `LLM_API_KEY` to your token and
+#'   `LLM_API_MODEL` to the model name. The endpoint defaults to
+#'   `https://llm.lab.sspcloud.fr/api` and can be overridden with `LLM_API_URL`.
 #' @param mcp logical: add Insee McpDiffusion tools?
 #' @param mcp_config path to an [mcptools::mcp_tools()] configuration file. If
 #'   `NULL`, the default Insee McpDiffusion server is used.
 #' @param allow_download logical: allow the model to download data? Defaults to
 #'   `FALSE` to avoid downloads without explicit user approval.
-#' @param ... arguments passed to [ellmer::chat_anthropic()] when creating a
-#'   chat (for example `model`, `credentials`, or `api_key`).
+#' @param ... arguments passed to [ellmer::chat_openai_compatible()] when
+#'   creating a chat (for example `model`, `base_url`, or `credentials`).
 #'
 #' @return The [ellmer::Chat], modified in place.
 #' @export
@@ -44,7 +46,29 @@ chat_doremifasol <- function(chat = NULL,
   }
 
   if (is.null(chat)) {
-    chat <- do.call(ellmer::chat_anthropic, list(...))
+    api_url <- Sys.getenv(
+      "LLM_API_URL",
+      unset = "https://llm.lab.sspcloud.fr/api"
+    )
+    api_key <- Sys.getenv("LLM_API_KEY", unset = "")
+    api_model <- Sys.getenv("LLM_API_MODEL", unset = "")
+    if (!nzchar(api_key)) {
+      stop("Set the LLM_API_KEY environment variable to your SSP Cloud API token.",
+           call. = FALSE)
+    }
+    if (!nzchar(api_model)) {
+      stop("Set the LLM_API_MODEL environment variable to an SSP Cloud model name.",
+           call. = FALSE)
+    }
+    arguments <- list(
+      base_url = api_url,
+      credentials = function() api_key,
+      model = api_model
+    )
+    chat <- do.call(
+      ellmer::chat_openai_compatible,
+      utils::modifyList(arguments, list(...))
+    )
   } else {
     if (length(list(...)) > 0L) {
       stop("Additional arguments can only be used when creating a chat.",
