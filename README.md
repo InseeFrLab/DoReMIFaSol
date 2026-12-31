@@ -12,16 +12,24 @@
 
 ## Français
 
-### 🚀 Nouvelle fonctionnalité
+### 🚀 Assistant IA
 
-Le catalogue de données intègre désormais les données mises à disposition dans [l'API Melodi](https://portail-api.insee.fr/catalog/all). Outre la [liste de données](https://raw.githubusercontent.com/InseeFrLab/DoReMIFaSol/refs/heads/master/data-raw/liste_donnees.json) disponible dans le _package_, les données listées dans le catalogue de Melodi sont intégrées _via_ [ce fichier](https://minio.lab.sspcloud.fr/pierrelamarche/melodi/liste_donnees.json) qui est mis quotidiennement à jour.
+`doremifasol` propose un assistant basé sur `ellmer` pour rechercher dans le catalogue de données et, si vous l’autorisez, télécharger les jeux de données :
+
+```r
+library(doremifasol)
+
+chat <- chat_doremifasol()
+chat$chat("Quelles données permettent d'étudier les prénoms ?")
+```
 
 ### De quoi s'agit-il ?
 
 Le _package_ `doremifasol` (_Données en R Mises à disposition par l’Insee et Facilement Sollicitables_) permet d'importer facilement dans R des données mises à disposition sur le site de l'Insee.
 
-Il offre deux fonctionnalités principales :
+Il offre trois fonctionnalités principales :
 
+* rechercher dans le catalogue et discuter avec un assistant IA ;
 * télécharger et importer dans R des fichiers disponibles sur insee.fr (Base Permanente des Équipements, Recensement de Population, Filosofi...), **y compris les données mises à disposition _via_ Melodi** ;
 * requêter l'[API](https://api.insee.fr/catalogue) Sirene et recupérer les résultats dans R.
 
@@ -42,20 +50,13 @@ Pour trouver quelles données le package peut aller récupérer sur le site de l
 
 Cela permet notamment de connaître les identifiants (noms courts) et millésimes qui seront à spécifier aux fonctions de téléchargement.
 
+Le catalogue de données intègre également les données mises à disposition dans [l'API Melodi](https://portail-api.insee.fr/catalog/all). Outre la [liste de données](https://raw.githubusercontent.com/InseeFrLab/DoReMIFaSol/refs/heads/master/data-raw/liste_donnees.json) disponible dans le _package_, les données listées dans le catalogue de Melodi sont intégrées _via_ [ce fichier](https://minio.lab.sspcloud.fr/pierrelamarche/melodi/liste_donnees.json) qui est mis quotidiennement à jour.
+
 _Le package a vocation à intégrer de nouveaux jeux de données dès qu'ils sont mis en ligne. Ce processus n'est toutefois pas automatisé. Voir la section **<a href=#contribuer>Contribuer</a>** pour suggérer l'ajout de nouvelles données._
 
-### Assistant IA (optionnel)
+### Assistant IA : configuration
 
-Avec `ellmer` installé, vous pouvez créer un chat qui recherche dans le catalogue local et, éventuellement, utilise le serveur MCP Insee McpDiffusion :
-
-```r
-library(doremifasol)
-
-chat <- chat_doremifasol()
-chat$chat("Quelles données permettent d'étudier les prénoms ?")
-```
-
-Par défaut, le chat utilise l’API compatible OpenAI du SSP Cloud. Définissez `LLM_API_KEY` avec votre token et `LLM_API_MODEL` avec le nom du modèle, par exemple dans `.Renviron`. L’URL peut être configurée avec `LLM_API_URL` ; sa valeur par défaut est `https://llm.lab.sspcloud.fr/api`.
+Avec `ellmer` installé, vous pouvez créer un chat qui recherche dans le catalogue local et, éventuellement, utilise le serveur MCP Insee McpDiffusion. Par défaut, le chat utilise l’API compatible OpenAI du SSP Cloud. Définissez `LLM_API_KEY` avec votre token et `LLM_API_MODEL` avec le nom du modèle, par exemple dans `.Renviron`. L’URL peut être configurée avec `LLM_API_URL` ; sa valeur par défaut est `https://llm.lab.sspcloud.fr/api`.
 
 Vous pouvez également passer un chat ellmer existant ou un autre fournisseur via `...` :
 
@@ -155,13 +156,20 @@ Agent du Service Statistique Public, ou utilisateur des données mises à dispos
 
 ## English
 
-### 🚀 New Feature
+### 🚀 AI Assistant
 
-The data catalog now includes data made available in the [Melodi API](https://portail-api.insee.fr/catalog/all). In addition to the [list of data](https://raw.githubusercontent.com/InseeFrLab/DoReMIFaSol/refs/heads/master/data-raw/liste_donnees.json) available in the package, the data listed in the Melodi catalog is integrated via [this file](https://minio.lab.sspcloud.fr/pierrelamarche/melodi/liste_donnees.json) which is updated on a daily basis.
+`doremifasol` provides an `ellmer`-based assistant for searching the data catalogue and, with your permission, downloading datasets:
+
+```r
+library(doremifasol)
+
+chat <- chat_doremifasol()
+chat$chat("Which datasets can be used to study first names?")
+```
 
 ### What is it about?
 
-`doremifasol` (data with R made available by Insee and easily retrievable in French) is a R package mainly aiming at showing off data available on Insee's website (Insee, for the French Institute for Statistics and Economic Studies), helping the user to put them on stage and extract the information they carry. So it is about analysing data, creating maps, quantifying phenomenons and in general using the data without the painful effort to retrieve them on the website, as well as import them into R's memory. The name of the _package_ stands for the five first notes of music, and pushing the metaphore, underlines its aim at helping the users to easily pratice their _solfège_ in R.
+`doremifasol` (data with R made available by Insee and easily retrievable in French) is an R package that provides data downloads, catalogue search with an AI assistant, and access to Insee APIs. Insee is the French Institute for Statistics and Economic Studies. The package helps users put data on stage, analyse data, create maps, and quantify phenomena without the painful effort of retrieving them from the website and importing them into R's memory. The name of the _package_ stands for the five first notes of music; following the metaphor, it highlights its aim of helping users easily practise their _solfège_ in R.
 
 To install the package:
 
@@ -176,20 +184,13 @@ You may begin by exploring interactively [which data](https://inseefrlab.github.
 
 This is also a way to find out the identifiers (short names) and years to be passed as parameters to the downloading functions.
 
+The data catalog also includes data made available in the [Melodi API](https://portail-api.insee.fr/catalog/all). In addition to the [list of data](https://raw.githubusercontent.com/InseeFrLab/DoReMIFaSol/refs/heads/master/data-raw/liste_donnees.json) available in the package, the data listed in the Melodi catalog is integrated via [this file](https://minio.lab.sspcloud.fr/pierrelamarche/melodi/liste_donnees.json) which is updated on a daily basis.
+
 _New data sources can be added to the package as soon as they are available online. However, this process is not automated. See the **<a href=#contributing>Contributing</a>** section for suggesting package administrators to add new sources._
 
-### AI Assistant (optional)
+### AI Assistant: configuration
 
-With `ellmer` installed, you can create a chat that searches the local catalogue and, optionally, uses the Insee McpDiffusion MCP server:
-
-```r
-library(doremifasol)
-
-chat <- chat_doremifasol()
-chat$chat("Which datasets can be used to study first names?")
-```
-
-By default, the chat uses the SSP Cloud OpenAI-compatible API. Set `LLM_API_KEY` to your token and `LLM_API_MODEL` to the model name, for example in `.Renviron`. The endpoint can be configured with `LLM_API_URL`; its default is `https://llm.lab.sspcloud.fr/api`.
+With `ellmer` installed, you can create a chat that searches the local catalogue and, optionally, uses the Insee McpDiffusion MCP server. By default, the chat uses the SSP Cloud OpenAI-compatible API. Set `LLM_API_KEY` to your token and `LLM_API_MODEL` to the model name, for example in `.Renviron`. The endpoint can be configured with `LLM_API_URL`; its default is `https://llm.lab.sspcloud.fr/api`.
 
 You can also pass an existing ellmer chat or another provider through `...`:
 
