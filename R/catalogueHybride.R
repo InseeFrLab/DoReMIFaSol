@@ -123,17 +123,17 @@ catalogue_normaliser <- function(entries, source_indices = NULL) {
 normaliser_texte <- function(x) {
   x <- tolower(enc2utf8(as.character(x)))
   accents <- c(
-    "à" = "a", "á" = "a", "â" = "a", "ä" = "a", "ã" = "a", "å" = "a",
-    "ç" = "c", "è" = "e", "é" = "e", "ê" = "e", "ë" = "e",
-    "ì" = "i", "í" = "i", "î" = "i", "ï" = "i", "ñ" = "n",
-    "ò" = "o", "ó" = "o", "ô" = "o", "ö" = "o", "õ" = "o",
-    "ù" = "u", "ú" = "u", "û" = "u", "ü" = "u", "ý" = "y", "ÿ" = "y"
+    "\u00e0" = "a", "\u00e1" = "a", "\u00e2" = "a", "\u00e4" = "a", "\u00e3" = "a", "\u00e5" = "a",
+    "\u00e7" = "c", "\u00e8" = "e", "\u00e9" = "e", "\u00ea" = "e", "\u00eb" = "e",
+    "\u00ec" = "i", "\u00ed" = "i", "\u00ee" = "i", "\u00ef" = "i", "\u00f1" = "n",
+    "\u00f2" = "o", "\u00f3" = "o", "\u00f4" = "o", "\u00f6" = "o", "\u00f5" = "o",
+    "\u00f9" = "u", "\u00fa" = "u", "\u00fb" = "u", "\u00fc" = "u", "\u00fd" = "y", "\u00ff" = "y"
   )
   for (accent in names(accents)) {
     x <- gsub(accent, accents[[accent]], x, fixed = TRUE, useBytes = TRUE)
   }
-  x <- gsub("œ", "oe", x, fixed = TRUE, useBytes = TRUE)
-  x <- gsub("æ", "ae", x, fixed = TRUE, useBytes = TRUE)
+  x <- gsub("\u0153", "oe", x, fixed = TRUE, useBytes = TRUE)
+  x <- gsub("\u00e6", "ae", x, fixed = TRUE, useBytes = TRUE)
   x[is.na(x)] <- ""
   trimws(gsub("[^a-z0-9]+", " ", x))
 }
