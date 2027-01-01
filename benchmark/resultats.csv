@@ -1,0 +1,85 @@
+"id","question","moteur","n","precision5","rappel5","premier_rang","utilisables","non_resolus","repli_local","temps_secondes","erreur"
+"Q01","revenus et pauvreté à l'échelle communale","original",5,0,0,Inf,0.8,NA,FALSE,1.863,NA
+"Q01","revenus et pauvreté à l'échelle communale","local",5,0,0,Inf,1,0,FALSE,3.532,NA
+"Q01","revenus et pauvreté à l'échelle communale","hybride",5,0,0,Inf,1,0,FALSE,4.224,NA
+"Q02","niveau de vie des ménages par commune","original",5,0,0,Inf,1,NA,FALSE,1.689,NA
+"Q02","niveau de vie des ménages par commune","local",5,0,0,Inf,0.8,0,FALSE,3.148,NA
+"Q02","niveau de vie des ménages par commune","hybride",5,0,0,Inf,0.8,0,FALSE,3.636,NA
+"Q03","taux de pauvreté communal","original",5,0.2,0.5,1,0.6,NA,FALSE,1.446,NA
+"Q03","taux de pauvreté communal","local",5,0.2,0.5,2,0.6,0,FALSE,3.204,NA
+"Q03","taux de pauvreté communal","hybride",5,0.2,0.5,1,0.6,0.2,FALSE,3.431,NA
+"Q04","équipements sportifs et culturels par commune","original",5,0.2,0.333333333333333,2,1,NA,FALSE,1.372,NA
+"Q04","équipements sportifs et culturels par commune","local",5,0,0,Inf,0.6,0,FALSE,2.918,NA
+"Q04","équipements sportifs et culturels par commune","hybride",5,0,0,Inf,0.6,0,FALSE,4.02699999999999,NA
+"Q05","nombre d'équipements de culture","original",5,0.2,0.5,4,0.8,NA,FALSE,1.622,NA
+"Q05","nombre d'équipements de culture","local",5,0.4,1,1,0.8,0,FALSE,3.165,NA
+"Q05","nombre d'équipements de culture","hybride",5,0.4,1,1,0.6,0,FALSE,3.873,NA
+"Q06","équipements de loisirs","original",5,0.2,0.5,1,0.6,NA,FALSE,1.469,NA
+"Q06","équipements de loisirs","local",5,0.2,0.5,2,0.8,0,FALSE,3.093,NA
+"Q06","équipements de loisirs","hybride",5,0.4,1,2,0.6,0,FALSE,3.653,NA
+"Q07","prénoms des nouveau-nés","original",5,0.8,1,1,0.8,NA,FALSE,1.569,NA
+"Q07","prénoms des nouveau-nés","local",5,0,0,Inf,0.6,0,FALSE,3.102,NA
+"Q07","prénoms des nouveau-nés","hybride",5,0.4,0.5,2,0.6,0,FALSE,3.586,NA
+"Q08","prénom le plus donné dans un département","original",5,0,0,Inf,1,NA,FALSE,1.321,NA
+"Q08","prénom le plus donné dans un département","local",5,0.2,1,1,0.8,0,FALSE,3.286,NA
+"Q08","prénom le plus donné dans un département","hybride",5,0.2,1,3,0.6,0,FALSE,4.292,NA
+"Q09","prénoms à l'échelle nationale","original",5,0,0,Inf,1,NA,FALSE,1.35900000000001,NA
+"Q09","prénoms à l'échelle nationale","local",5,0,0,Inf,1,0,FALSE,3.35499999999999,NA
+"Q09","prénoms à l'échelle nationale","hybride",5,0,0,Inf,0.8,0,FALSE,3.732,NA
+"Q10","caractéristiques des logements","original",5,0.2,0.333333333333333,1,0.4,NA,FALSE,1.36799999999999,NA
+"Q10","caractéristiques des logements","local",5,0.6,1,1,0.8,0,FALSE,3.31699999999999,NA
+"Q10","caractéristiques des logements","hybride",5,0.4,0.666666666666667,1,0.6,0,FALSE,3.57599999999999,NA
+"Q11","logements ordinaires du recensement","original",5,1,5,1,1,NA,FALSE,1.31700000000001,NA
+"Q11","logements ordinaires du recensement","local",5,0.2,1,1,1,0,FALSE,3.37100000000001,NA
+"Q11","logements ordinaires du recensement","hybride",5,0.2,1,3,0.8,0,FALSE,3.97800000000001,NA
+"Q12","parc de logements et séries longues","original",5,0.4,1,1,1,NA,FALSE,1.336,NA
+"Q12","parc de logements et séries longues","local",5,0.4,1,1,1,0,FALSE,3.00099999999999,NA
+"Q12","parc de logements et séries longues","hybride",5,0.4,1,1,1,0,FALSE,3.779,NA
+"Q13","mobilités domicile-travail","original",5,0.4,0.666666666666667,2,0.6,NA,FALSE,1.328,NA
+"Q13","mobilités domicile-travail","local",5,0.2,0.333333333333333,1,1,0,FALSE,2.83999999999999,NA
+"Q13","mobilités domicile-travail","hybride",5,0.2,0.333333333333333,1,0.8,0,FALSE,3.917,NA
+"Q14","déplacements domicile travail par commune","original",5,0.4,1,1,0.4,NA,FALSE,1.31,NA
+"Q14","déplacements domicile travail par commune","local",5,0.2,0.5,1,1,0,FALSE,2.845,NA
+"Q14","déplacements domicile travail par commune","hybride",5,0.4,1,1,0.8,0,FALSE,4.756,NA
+"Q15","moyen de transport domicile travail","original",5,0.4,1,1,0.8,NA,FALSE,1.386,NA
+"Q15","moyen de transport domicile travail","local",5,0.4,1,1,0.8,0,FALSE,2.907,NA
+"Q15","moyen de transport domicile travail","hybride",5,0.4,1,1,0.4,0,FALSE,4.26800000000001,NA
+"Q16","emploi localisé par commune","original",5,0,0,Inf,1,NA,FALSE,1.464,NA
+"Q16","emploi localisé par commune","local",5,0,0,Inf,1,0,FALSE,2.97499999999999,NA
+"Q16","emploi localisé par commune","hybride",5,0,0,Inf,0.6,0,FALSE,3.98699999999999,NA
+"Q17","emplois localisés selon le secteur d'activité","original",5,0,0,Inf,0.6,NA,FALSE,1.321,NA
+"Q17","emplois localisés selon le secteur d'activité","local",5,0,0,Inf,0.6,0,FALSE,2.96899999999999,NA
+"Q17","emplois localisés selon le secteur d'activité","hybride",5,0,0,Inf,0.6,0,FALSE,5.19,NA
+"Q18","emploi par zone d'emploi","original",5,0,0,Inf,1,NA,FALSE,1.50999999999999,NA
+"Q18","emploi par zone d'emploi","local",5,0,0,Inf,1,0,FALSE,2.97200000000001,NA
+"Q18","emploi par zone d'emploi","hybride",5,0,0,Inf,0.6,0,FALSE,6.465,NA
+"Q19","démographie des entreprises par commune","original",5,0.4,1,3,0.6,NA,FALSE,2.40899999999999,NA
+"Q19","démographie des entreprises par commune","local",5,0,0,Inf,0.6,0,FALSE,4.655,NA
+"Q19","démographie des entreprises par commune","hybride",5,0,0,Inf,0.6,0,FALSE,4.143,NA
+"Q20","créations et disparitions d'entreprises","original",5,0.4,1,1,0.4,NA,FALSE,1.261,NA
+"Q20","créations et disparitions d'entreprises","local",5,0,0,Inf,1,0,FALSE,2.72099999999998,NA
+"Q20","créations et disparitions d'entreprises","hybride",5,0,0,Inf,1,0.2,FALSE,3.233,NA
+"Q21","entreprises créées par département","original",5,0,0,Inf,1,NA,FALSE,1.38500000000002,NA
+"Q21","entreprises créées par département","local",5,0.4,1,2,0.6,0,FALSE,2.577,NA
+"Q21","entreprises créées par département","hybride",5,0.2,0.5,4,0.6,0,FALSE,3.07599999999999,NA
+"Q22","composition des ménages","original",5,0,0,Inf,1,NA,FALSE,1.423,NA
+"Q22","composition des ménages","local",5,0,0,Inf,0.4,0,FALSE,2.57599999999999,NA
+"Q22","composition des ménages","hybride",5,0,0,Inf,0.8,0,FALSE,3.29900000000001,NA
+"Q23","taille des ménages","original",5,0,0,Inf,0.8,NA,FALSE,1.24099999999999,NA
+"Q23","taille des ménages","local",5,0,0,Inf,0.6,0,FALSE,2.673,NA
+"Q23","taille des ménages","hybride",5,0,0,Inf,0.8,0,FALSE,3.26499999999999,NA
+"Q24","ménages et niveau de vie","original",5,0,0,Inf,1,NA,FALSE,1.226,NA
+"Q24","ménages et niveau de vie","local",5,0,0,Inf,0.8,0,FALSE,2.73400000000001,NA
+"Q24","ménages et niveau de vie","hybride",5,0,0,Inf,0.8,0,FALSE,3.19200000000001,NA
+"Q25","données inexistantes sur les extra-terrestres","original",5,0,NA,Inf,0.6,NA,FALSE,1.34399999999999,NA
+"Q25","données inexistantes sur les extra-terrestres","local",5,0,NA,Inf,0.8,0,FALSE,2.81899999999999,NA
+"Q25","données inexistantes sur les extra-terrestres","hybride",5,0,NA,Inf,0.8,0,FALSE,3.54299999999998,NA
+"Q26","données confidentielles non diffusées","original",5,0,NA,Inf,0.6,NA,FALSE,1.42699999999999,NA
+"Q26","données confidentielles non diffusées","local",5,0,NA,Inf,0.6,0,FALSE,3.065,NA
+"Q26","données confidentielles non diffusées","hybride",5,0,NA,Inf,0.8,0,FALSE,3.578,NA
+"Q27","RP_LOGEMENT","original",5,0,0,Inf,0.4,NA,FALSE,2.072,NA
+"Q27","RP_LOGEMENT","local",5,0.2,1,1,1,0,FALSE,4.291,NA
+"Q27","RP_LOGEMENT","hybride",5,0.2,1,3,1,0,FALSE,4.417,NA
+"Q28","DS_PRENOM","original",5,0.4,1,1,0.4,NA,FALSE,1.52799999999999,NA
+"Q28","DS_PRENOM","local",5,0.4,1,1,0.4,0,FALSE,4.114,NA
+"Q28","DS_PRENOM","hybride",5,0.2,0.5,3,0.8,0,FALSE,3.666,NA

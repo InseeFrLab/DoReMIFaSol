@@ -1,0 +1,29 @@
+id,theme,question,attendus,nature_attendue,commentaire
+Q01,revenus_pauvrete,"revenus et pauvreté à l'échelle communale","FILOSOFI_DEC_COM;FILOSOFI_DISP_COM;DS_FILOSOFI_CC",telechargement,"Revenus available et indicateurs de pauvreté communaux"
+Q02,revenus_pauvrete,"niveau de vie des ménages par commune","FILOSOFI_DEC_COM;FILOSOFI_DISP_COM",telechargement,"Niveau de vie et disques communaux"
+Q03,revenus_pauvrete,"taux de pauvreté communal","FILOSOFI_DISP_COM;DS_FILOSOFI_CC",telechargement,"Indicateurs de pauvreté"
+Q04,equipements,"équipements sportifs et culturels par commune","DS_BPE_SPORT_CULTURE;DS_BPE_SPORT_CULTURE_2025_CSV_FR;DS_BPE",telechargement,"BPE sport/culture"
+Q05,equipements,"nombre d'équipements de culture","DS_BPE_SPORT_CULTURE;DS_BPE_SPORT_CULTURE_2025_CSV_FR",telechargement,"Culture dans BPE"
+Q06,equipements,"équipements de loisirs","DS_BPE_SPORT_CULTURE;DS_BPE",telechargement,"Loisirs et culture"
+Q07,prenoms,"prénoms des nouveau-nés","PRENOM_NAT;PRENOM_DEP;DS_PRENOM;DS_PRENOM_2025_CSV_FR",telechargement,"Prénoms nationaux/départementaux et Melodi"
+Q08,prenoms,"prénom le plus donné dans un département","PRENOM_DEP",telechargement,"Prénoms départementaux"
+Q09,prenoms,"prénoms à l'échelle nationale","PRENOM_NAT",telechargement,"Prénoms nationaux"
+Q10,logements,"caractéristiques des logements","RP_LOGEMENT;DS_RP_TD_LOGEMENT_CARACT_PRINC;DS_PARC_LOGEMENTS_SERIES",telechargement,"Logements RP et parc"
+Q11,logements,"logements ordinaires du recensement","RP_LOGEMENT",telechargement,"Identifiant exact usa.ge"
+Q12,logements,"parc de logements et séries longues","DS_PARC_LOGEMENTS_SERIES;DS_PARC_LOGEMENTS_SERIES_CSV_FR",telechargement,"Parc de logements"
+Q13,mobilites,"mobilités domicile-travail","DS_RP_NAVETTES_PRINC;DS_RP_NAVETTES_PRINC_2023_CSV_FR;DS_RP_TD_NAVETTES_SEXTRANSPORT_COMP",telechargement,"Navettes RP"
+Q14,mobilites,"déplacements domicile travail par commune","DS_RP_NAVETTES_PRINC;DS_RP_NAVETTES_PRINC_2023_CSV_FR",telechargement,"Navettes communales"
+Q15,mobilites,"moyen de transport domicile travail","DS_RP_TD_NAVETTES_SEXTRANSPORT_COMP;DS_RP_TD_NAVETTES_SEXTRANSPORT_COMP_2023_CSV_FR",telechargement,"Transport dans navettes"
+Q16,emploi,"emploi localisé par commune","ESTEL_T201;ESTEL_T201_ENS_T;ESTEL_T201_SAL_T",telechargement,"Estimations d'emploi localisées"
+Q17,emploi,"emplois localisés selon le secteur d'activité","ESTEL_T201;ESTEL_T201_ENS_T;ESTEL_T201_SAL_T",telechargement,"Secteurs ESTEL"
+Q18,emploi,"emploi par zone d'emploi","ESTEL_T201;UU2020_COMPOSITION_COMMUNALE",telechargement,"Emploi localisé")
+Q19,entreprises,"démographie des entreprises par commune","DS_SIDE_CREA_COM;DS_SIDE_CREA_COM_2025_CSV_FR",telechargement,"Créations d'entreprises"
+Q20,entreprises,"créations et disparitions d'entreprises","DS_SIDE_CREA_COM;DS_SIDE_CREA_DEP_REG_NAT",telechargement,"Démographie SIDE"
+Q21,entreprises,"entreprises créées par département","DS_SIDE_CREA_DEP_REG_NAT;DS_SIDE_CREA_DEP_REG_NAT_2025_CSV_FR",telechargement,"Créations départementales")
+Q22,menages,"composition des ménages","FILOSOFI_DEC_COM;FILOSOFI_DEC_COM_OCCTYPR1;DS_ERFS_MENAGE",telechargement,"Ménages et types de ménages")
+Q23,menages,"taille des ménages","FILOSOFI_DEC_COM_TAILLEM1;FILOSOFI_DEC_COM_TAILLEM2",telechargement,"Tailles de ménages")
+Q24,menages,"ménages et niveau de vie","DS_ERFS_MENAGE;DS_ERFS_MENAGE_2024_CSV_FR;FILOSOFI_DEC_COM",telechargement,"Enquête revenus fiscaux")
+Q25,indisponible,"données inexistantes sur les extra-terrestres","",indisponible,"Doit retourner un diagnostic et aucun identifiant inventé")
+Q26,indisponible,"données confidentielles non diffusées","",indisponible,"Demande sans référence attendue")
+Q27,exact,"RP_LOGEMENT","RP_LOGEMENT",telechargement,"Identifiant exact avec plusieurs millésimes")
+Q28,exact,"DS_PRENOM","DS_PRENOM;DS_PRENOM_2025_CSV_FR",documentaire_ou_telechargement,"Jeu documentaire et fichier disponible")
