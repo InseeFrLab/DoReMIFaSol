@@ -3,7 +3,7 @@
 ## Récupérer des données
 
 - [`rechercherDonnees()`](https://InseeFrLab.github.io/DoReMIFaSol/reference/rechercherDonnees.md)
-  : Search Insee data without a language model
+  : Rechercher des données Insee sans modèle de langage
 - [`telechargerDonnees()`](https://InseeFrLab.github.io/DoReMIFaSol/reference/telechargerDonnees.md)
   : Télécharger des données sur le site de l'Insee
 - [`telechargerFichier()`](https://InseeFrLab.github.io/DoReMIFaSol/reference/telechargerFichier.md)
@@ -24,4 +24,4 @@
 - [`consulter()`](https://InseeFrLab.github.io/DoReMIFaSol/reference/consulter.md)
   : Consulter le descriptif des données sur insee.fr
 - [`chat_doremifasol()`](https://InseeFrLab.github.io/DoReMIFaSol/reference/chat_doremifasol.md)
-  : Create an AI chat for Insee datasets
+  : Créer un chat d’IA pour les données de l’Insee

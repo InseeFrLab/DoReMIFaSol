@@ -1,10 +1,11 @@
-# Create an AI chat for Insee datasets
+# Créer un chat d’IA pour les données de l’Insee
 
-Create or extend an
-[ellmer::Chat](https://ellmer.tidyverse.org/reference/Chat.html) with
-tools for searching the local catalogue, listing vintages, and, when
-explicitly enabled, downloading data. McpDiffusion tools can also be
-added for observations and metadata.
+Crée ou complète un
+[ellmer::Chat](https://ellmer.tidyverse.org/reference/Chat.html) avec
+des outils pour rechercher dans le catalogue local, lister les
+millésimes et, lorsqu’il est explicitement autorisé, télécharger des
+données. Des outils McpDiffusion peuvent également être ajoutés pour les
+observations et les métadonnées.
 
 ## Usage
 
@@ -22,52 +23,53 @@ chat_doremifasol(
 
 - chat:
 
-  an existing
-  [ellmer::Chat](https://ellmer.tidyverse.org/reference/Chat.html), or
-  `NULL` to create one with the OpenAI-compatible SSP Cloud API. Set
-  `LLM_API_KEY` to your token and `LLM_API_MODEL` to the model name. The
-  endpoint defaults to `https://llm.lab.sspcloud.fr/api` and can be
-  overridden with `LLM_API_URL`.
+  un [ellmer::Chat](https://ellmer.tidyverse.org/reference/Chat.html)
+  existant, ou `NULL` pour en créer un avec l’API compatible OpenAI du
+  SSP Cloud. Définis `LLM_API_KEY` avec ton jeton et `LLM_API_MODEL`
+  avec le nom du modèle. Le point de terminaison utilise par défaut
+  `https://llm.lab.sspcloud.fr/api` et peut être remplacé par
+  `LLM_API_URL`.
 
 - mcp:
 
-  logical: add Insee McpDiffusion tools?
+  logique : ajouter les outils Insee McpDiffusion ?
 
 - mcp_config:
 
-  path to an
-  [`mcptools::mcp_tools()`](https://posit-dev.github.io/mcptools/reference/client.html)
-  configuration file. If `NULL`, the default Insee McpDiffusion server
-  is used.
+  chemin du fichier de configuration de
+  [`mcptools::mcp_tools()`](https://posit-dev.github.io/mcptools/reference/client.html).
+  Si `NULL`, le serveur Insee McpDiffusion par défaut est utilisé.
 
 - allow_download:
 
-  logical: allow the model to download data? Defaults to `FALSE` to
-  avoid downloads without explicit user approval.
+  logique : autoriser le modèle à télécharger des données ? Par défaut,
+  `FALSE` pour éviter les téléchargements sans accord explicite de
+  l’utilisateur.
 
 - ...:
 
-  arguments passed to
+  arguments transmis à
   [`ellmer::chat_openai_compatible()`](https://ellmer.tidyverse.org/reference/chat_openai_compatible.html)
-  when creating a chat (for example `model`, `base_url`, or
-  `credentials`).
+  lors de la création du chat, par exemple `model`, `base_url` ou
+  `credentials`.
 
 ## Value
 
-The [ellmer::Chat](https://ellmer.tidyverse.org/reference/Chat.html),
-modified in place.
+Le [ellmer::Chat](https://ellmer.tidyverse.org/reference/Chat.html),
+modifié sur place.
 
 ## Details
 
-The local catalogue remains the source of truth for downloads. MCP
-results are never copied automatically into that catalogue.
+Le catalogue local reste la source de référence pour les
+téléchargements. Les résultats MCP ne sont jamais copiés automatiquement
+dans ce catalogue.
 
 ## Examples
 
 ``` r
 if (FALSE) { # \dontrun{
 chat <- chat_doremifasol()
-chat$chat("Which datasets contain first names?")
+chat$chat("Quelles données contiennent des prénoms ?")
 chat_local <- chat_doremifasol(mcp = FALSE)
 chat_with_download <- chat_doremifasol(allow_download = TRUE)
 } # }
