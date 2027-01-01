@@ -57,6 +57,15 @@ test_that("les relations un-à-plusieurs et les scores nuls sont conservés", {
   expect_equal(sum(resultat$candidats$methode_rapprochement == "melodi_dataset_url"), 3L)
 })
 
+test_that("le mode local ne transmet pas la requete a un service externe", {
+  client <- new.env(parent = emptyenv())
+  client$request <- function(...) stop("MCP must not be called")
+  resultat <- rechercherDonnees(
+    "RP_LOGEMENT", moteur = "local", entries = fixture_catalogue_hybride(), client = client
+  )
+  expect_equal(resultat$nom_court[[1]], "RP_LOGEMENT")
+})
+
 test_that("la tokenisation gere les phrases francaises et les accents", {
   expect_equal(mots_recherche("prénoms des nouveau-nés"), c("prenoms", "nouveau", "nes"))
   resultat <- recherche_catalogue_structuree("transport principal", entries = fixture_catalogue_hybride())
