@@ -24,13 +24,13 @@
 Source:
 [`DESCRIPTION`](https://github.com/InseeFrLab/DoReMIFaSol/blob/master/DESCRIPTION)
 
-Lamarche P, Berrard P (2026). *doremifasol: Data on Insee Website*. R
-package version 0.7.1.0001, <https://InseeFrLab.github.io/DoReMIFaSol>.
+Lamarche P, Berrard P (2027). *doremifasol: Data on Insee Website*. R
+package version 0.8.0.0001, <https://InseeFrLab.github.io/DoReMIFaSol>.
 
     @Manual{,
       title = {doremifasol: Data on Insee Website},
       author = {Pierre Lamarche and Pierre-Yves Berrard},
-      year = {2026},
-      note = {R package version 0.7.1.0001},
+      year = {2027},
+      note = {R package version 0.8.0.0001},
       url = {https://InseeFrLab.github.io/DoReMIFaSol},
     }

@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">doremifasol</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1.0001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0.0001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,23 +53,29 @@
 <h2 id="français">Français<a class="anchor" aria-label="anchor" href="#fran%C3%A7ais"></a>
 </h2>
 <div class="section level3">
-<h3 id="rocket-nouvelle-fonctionnalité">🚀 Nouvelle fonctionnalité<a class="anchor" aria-label="anchor" href="#rocket-nouvelle-fonctionnalit%C3%A9"></a>
+<h3 id="rocket-assistant-ia">🚀 Assistant IA<a class="anchor" aria-label="anchor" href="#rocket-assistant-ia"></a>
 </h3>
-<p>Le catalogue de données intègre désormais les données mises à disposition dans <a href="https://portail-api.insee.fr/catalog/all" class="external-link">l’API Melodi</a>. Outre la <a href="https://raw.githubusercontent.com/InseeFrLab/DoReMIFaSol/refs/heads/master/data-raw/liste_donnees.json" class="external-link">liste de données</a> disponible dans le <em>package</em>, les données listées dans le catalogue de Melodi sont intégrées <em>via</em> <a href="https://minio.lab.sspcloud.fr/pierrelamarche/melodi/liste_donnees.json" class="external-link">ce fichier</a> qui est mis quotidiennement à jour.</p>
+<p><code>doremifasol</code> propose un assistant basé sur <code>ellmer</code> pour rechercher dans le catalogue de données et, si vous l’autorisez, télécharger les jeux de données :</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://InseeFrLab.github.io/DoReMIFaSol">doremifasol</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">chat</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/chat_doremifasol.html">chat_doremifasol</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">chat</span><span class="op">$</span><span class="fu">chat</span><span class="op">(</span><span class="st">"Quelles données permettent d'étudier les prénoms ?"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="de-quoi-sagit-il-">De quoi s’agit-il ?<a class="anchor" aria-label="anchor" href="#de-quoi-sagit-il-"></a>
 </h3>
 <p>Le <em>package</em> <code>doremifasol</code> (<em>Données en R Mises à disposition par l’Insee et Facilement Sollicitables</em>) permet d’importer facilement dans R des données mises à disposition sur le site de l’Insee.</p>
-<p>Il offre deux fonctionnalités principales :</p>
+<p>Il offre trois fonctionnalités principales :</p>
 <ul>
+<li>rechercher dans le catalogue et discuter avec un assistant IA ;</li>
 <li>télécharger et importer dans R des fichiers disponibles sur insee.fr (Base Permanente des Équipements, Recensement de Population, Filosofi…), <strong>y compris les données mises à disposition <em>via</em> Melodi</strong> ;</li>
 <li>requêter l’<a href="https://api.insee.fr/catalogue" class="external-link">API</a> Sirene et recupérer les résultats dans R.</li>
 </ul>
 <p>L’objectif du <em>package</em> est de rendre transparentes les différentes tâches à réaliser avant de pouvoir traiter les données : recherche sur le site, téléchargement, décompression, import dans R…</p>
 <p>Idéal pour pratiquer son solfège en R sur des données françaises !</p>
 <p>Pour installer le package :</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"InseeFrLab/doremifasol"</span>, build_vignettes <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -78,7 +84,24 @@
 </h3>
 <p>Pour trouver quelles données le package peut aller récupérer sur le site de l’Insee, on peut commencer par explorer interactivement les <a href="https://inseefrlab.github.io/DoReMIFaSol/articles/donnees_dispo.html" class="external-link">données disponibles</a>.</p>
 <p>Cela permet notamment de connaître les identifiants (noms courts) et millésimes qui seront à spécifier aux fonctions de téléchargement.</p>
+<p>Le catalogue de données intègre également les données mises à disposition dans <a href="https://portail-api.insee.fr/catalog/all" class="external-link">l’API Melodi</a>. Outre la <a href="https://raw.githubusercontent.com/InseeFrLab/DoReMIFaSol/refs/heads/master/data-raw/liste_donnees.json" class="external-link">liste de données</a> disponible dans le <em>package</em>, les données listées dans le catalogue de Melodi sont intégrées <em>via</em> <a href="https://minio.lab.sspcloud.fr/pierrelamarche/melodi/liste_donnees.json" class="external-link">ce fichier</a> qui est mis quotidiennement à jour.</p>
 <p><em>Le package a vocation à intégrer de nouveaux jeux de données dès qu’ils sont mis en ligne. Ce processus n’est toutefois pas automatisé. Voir la section <strong><a href="#contribuer">Contribuer</a></strong> pour suggérer l’ajout de nouvelles données.</em></p>
+</div>
+<div class="section level3">
+<h3 id="assistant-ia--configuration">Assistant IA : configuration<a class="anchor" aria-label="anchor" href="#assistant-ia--configuration"></a>
+</h3>
+<p>Avec <code>ellmer</code> installé, vous pouvez créer un chat qui recherche dans le catalogue local et, éventuellement, utilise le serveur MCP Insee McpDiffusion. Par défaut, le chat utilise l’API compatible OpenAI du SSP Cloud. Définissez <code>LLM_API_KEY</code> avec votre token et <code>LLM_API_MODEL</code> avec le nom du modèle, par exemple dans <code>.Renviron</code>. L’URL peut être configurée avec <code>LLM_API_URL</code> ; sa valeur par défaut est <code>https://llm.lab.sspcloud.fr/api</code>.</p>
+<p>Vous pouvez également passer un chat ellmer existant ou un autre fournisseur via <code>...</code> :</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">chat</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/chat_doremifasol.html">chat_doremifasol</a></span><span class="op">(</span></span>
+<span>  chat <span class="op">=</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/chat_openai.html" class="external-link">chat_openai</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  mcp <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Utilisez <code>mcp = FALSE</code> pour une recherche limitée au catalogue, sans McpDiffusion ou <code>mcptools</code>. Le serveur McpDiffusion est en version bêta et son index de recherche peut être obsolète ; le chat est invité à vérifier les identifiants des jeux de données avec <code><a href="reference/ld_complet.html">ld_complet()</a></code> avant le téléchargement.</p>
+<p>Les téléchargements ne sont pas exposés au modèle par défaut. Pour autoriser explicitement le modèle à télécharger des données, utilisez :</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">chat</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/chat_doremifasol.html">chat_doremifasol</a></span><span class="op">(</span>allow_download <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>Les objets téléchargés sont affectés dans l’environnement R appelant sous des noms tels que <code>donnees_ds_prenom</code> ; les objets existants ne sont pas écrasés. Les valeurs chargées par l’outil local de téléchargement ne sont pas renvoyées au modèle. Les outils d’observation MCP renvoient, eux, leurs résultats au modèle.</p>
 </div>
 <div class="section level3">
 <h3 id="exemples-dusages">Exemples d’usages<a class="anchor" aria-label="anchor" href="#exemples-dusages"></a>
@@ -87,7 +110,7 @@
 <h4 id="utiliser-melodi-pour-récupérer-le-fichier-des-prénoms">Utiliser Melodi pour récupérer le fichier des prénoms<a class="anchor" aria-label="anchor" href="#utiliser-melodi-pour-r%C3%A9cup%C3%A9rer-le-fichier-des-pr%C3%A9noms"></a>
 </h4>
 <p>Un des best-sellers de l’Insee, le fichier des prénoms permet de visualiser l’évolution du nombre de naissances au cours du temps pour un prénom donné. Supposons que l’on veuille représenter visuellement l’évolution de deux prénoms donnés. Pour cela, le <em>package</em> <code>doremifasol</code> associé à l’API Melodi permet de faire les choses simplement :</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://InseeFrLab.github.io/DoReMIFaSol">doremifasol</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyverse.tidyverse.org" class="external-link">tidyverse</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
@@ -108,14 +131,14 @@
 <h4 id="les-données-du-recensement-de-population">Les données du recensement de population<a class="anchor" aria-label="anchor" href="#les-donn%C3%A9es-du-recensement-de-population"></a>
 </h4>
 <p>Le premier exemple concerne les données du recensement librement accessibles sur le site de l’Insee. Ce sont des données très volumineuses, et sauf à disposer de capacités de calcul conséquentes, il n’est en général pas possible de charger l’ensemble des données en mémoire. Pour cela, le <em>package</em> <code>doremifasol</code> permet de sélectionner les colonnes que l’on souhaite charger en mémoire, une fois le fichier téléchargé. Ainsi, un utilisateur qui voudrait connaître par commune le nombre de résidences principales en 2016 aura besoin des variables <code>COMMUNE</code> - le code commune - et <code>CATL</code> - la catégorie d’occupation du logement - de la table <code>logement</code> :</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">donnees_rp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/telechargerDonnees.html">telechargerDonnees</a></span><span class="op">(</span><span class="st">"RP_LOGEMENT"</span>, date <span class="op">=</span> <span class="fl">2016</span>, vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"COMMUNE"</span>, <span class="st">"IPONDL"</span>, <span class="st">"CATL"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level4">
 <h4 id="filosofi">Filosofi<a class="anchor" aria-label="anchor" href="#filosofi"></a>
 </h4>
 <p>L’Insee met également à disposition un certain nombre d’indicateurs relatifs à la distribution des revenus et à la pauvreté au niveau communal, voire infra-communal. Ces données sont mises à jour chaque année à partir des sources fiscales ; il s’agit de la source “Filosofi”. Ainsi, il est possible de télécharger ces indicateurs au niveau de la commune, pour l’ensemble des ménages par exemple, grâce à la syntaxe suivante :</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">donnees_filosofi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/telechargerDonnees.html">telechargerDonnees</a></span><span class="op">(</span><span class="st">"FILOSOFI_DISP_COM_ENS"</span>, date <span class="op">=</span> <span class="fl">2017</span><span class="op">)</span></span></code></pre></div>
 <p>Ces données sont déclinées pour différentes catégories de ménages, et de la même manière peuvent être téléchargées grâce au <em>package</em> <code>doremifasol</code>.</p>
 </div>
@@ -123,7 +146,7 @@
 <h4 id="estimations-localisées-demploi-en-france">Estimations localisées d’emploi en France<a class="anchor" aria-label="anchor" href="#estimations-localis%C3%A9es-demploi-en-france"></a>
 </h4>
 <p>De la même manière que les données fiscales permettent de fournir des statistiques à un niveau géographique fin, d’autres sources administratives permettent de construire des estimations du nombre d’emplois présents dans les différentes communes du territoire français. Il s’agit des Estimations d’Emploi Localisées, qu’il est possible de récupérer en <code>R</code> grâce à la syntaxe suivante :</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">donnees_estel</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/telechargerDonnees.html">telechargerDonnees</a></span><span class="op">(</span><span class="st">"ESTEL_T201"</span>, date <span class="op">=</span> <span class="fl">2018</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level4">
@@ -132,7 +155,7 @@
 <p>Supposons que l’on cherche maintenant à récupérer l’ensemble des établissements rattachés à une unité légale créée le 1er janvier 2020 ; pour cela, on peut par exemple envoyer une requête sur l’API REST Sirene de l’Insee. Pour cela, il faut au préalable avoir configuré un accès à l’API REST de l’Insee et passer en variable d’environnement le jeton d’authentification. Pour obtenir ce jeton, la procédure est expliquée par exemple <a href="https://static.insee.fr/api-sirene/Insee_API_publique_modalites_connexion.pdf" class="external-link">ici</a> ou encore <a href="https://portail-api.insee.fr/catalog/api/2ba0e549-5587-3ef1-9082-99cd865de66f/doc?page=85c5657d-b1a1-4466-8565-7db1a194667b" class="external-link">là</a>. Une fois cela réalisé, on insère dans la variable d’environnement <code>INSEE_API_TOKEN</code> le jeton obtenue, par exemple en insérant la ligne suivante dans le fichier <code>.Renviron</code> (en remplaçant <code>xxxxxxxx</code> par la valeur du jeton) :</p>
 <pre><code><span><span class="va">INSEE_API_TOKEN</span><span class="op">=</span><span class="st">'xxxxxxxx'</span></span></code></pre>
 <p>La requête peut ensuite se faire facilement (après avoir réinitialisé la session R) au travers de <code>doremifasol</code> de la manière suivante :</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">etablissements</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/telechargerDonnees.html">telechargerDonnees</a></span><span class="op">(</span><span class="st">"SIRENE_SIRET"</span>, </span>
 <span>                                     argsApi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>q <span class="op">=</span> <span class="st">"dateCreationUniteLegale:2020-01-01"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>On fait alors face à une liste contenant plusieurs <code>data.frame</code> (6 au total) : * une table contenant l’ensemble des informations sur les établissements en question ; * deux tables contenant l’ensemble des informations sur les unités légales de ces établissements, en distinguant les unités dites purgées des autres ; * deux tables contenant les informations sur l’adresse de ces établissements ; * une table détaillant les informations historisées de ces établissements - c’est-à-dire les différentes modifications qu’ont connues les établissements entre leur création et la date de référence - ici par défaut la date de téléchargement.</p>
@@ -148,16 +171,21 @@
 <h2 id="english">English<a class="anchor" aria-label="anchor" href="#english"></a>
 </h2>
 <div class="section level3">
-<h3 id="rocket-new-feature">🚀 New Feature<a class="anchor" aria-label="anchor" href="#rocket-new-feature"></a>
+<h3 id="rocket-ai-assistant">🚀 AI Assistant<a class="anchor" aria-label="anchor" href="#rocket-ai-assistant"></a>
 </h3>
-<p>The data catalog now includes data made available in the <a href="https://portail-api.insee.fr/catalog/all" class="external-link">Melodi API</a>. In addition to the <a href="https://raw.githubusercontent.com/InseeFrLab/DoReMIFaSol/refs/heads/master/data-raw/liste_donnees.json" class="external-link">list of data</a> available in the package, the data listed in the Melodi catalog is integrated via <a href="https://minio.lab.sspcloud.fr/pierrelamarche/melodi/liste_donnees.json" class="external-link">this file</a> which is updated on a daily basis.</p>
+<p><code>doremifasol</code> provides an <code>ellmer</code>-based assistant for searching the data catalogue and, with your permission, downloading datasets:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://InseeFrLab.github.io/DoReMIFaSol">doremifasol</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">chat</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/chat_doremifasol.html">chat_doremifasol</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">chat</span><span class="op">$</span><span class="fu">chat</span><span class="op">(</span><span class="st">"Which datasets can be used to study first names?"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="what-is-it-about">What is it about?<a class="anchor" aria-label="anchor" href="#what-is-it-about"></a>
 </h3>
-<p><code>doremifasol</code> (data with R made available by Insee and easily retrievable in French) is a R package mainly aiming at showing off data available on Insee’s website (Insee, for the French Institute for Statistics and Economic Studies), helping the user to put them on stage and extract the information they carry. So it is about analysing data, creating maps, quantifying phenomenons and in general using the data without the painful effort to retrieve them on the website, as well as import them into R’s memory. The name of the <em>package</em> stands for the five first notes of music, and pushing the metaphore, underlines its aim at helping the users to easily pratice their <em>solfège</em> in R.</p>
+<p><code>doremifasol</code> (data with R made available by Insee and easily retrievable in French) is an R package that provides data downloads, catalogue search with an AI assistant, and access to Insee APIs. Insee is the French Institute for Statistics and Economic Studies. The package helps users put data on stage, analyse data, create maps, and quantify phenomena without the painful effort of retrieving them from the website and importing them into R’s memory. The name of the <em>package</em> stands for the five first notes of music; following the metaphor, it highlights its aim of helping users easily practise their <em>solfège</em> in R.</p>
 <p>To install the package:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"InseeFrLab/doremifasol"</span>, build_vignettes <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -166,7 +194,24 @@
 </h3>
 <p>You may begin by exploring interactively <a href="https://inseefrlab.github.io/DoReMIFaSol/articles/donnees_dispo.html" class="external-link">which data</a> the package can fetch on Insee website with.</p>
 <p>This is also a way to find out the identifiers (short names) and years to be passed as parameters to the downloading functions.</p>
+<p>The data catalog also includes data made available in the <a href="https://portail-api.insee.fr/catalog/all" class="external-link">Melodi API</a>. In addition to the <a href="https://raw.githubusercontent.com/InseeFrLab/DoReMIFaSol/refs/heads/master/data-raw/liste_donnees.json" class="external-link">list of data</a> available in the package, the data listed in the Melodi catalog is integrated via <a href="https://minio.lab.sspcloud.fr/pierrelamarche/melodi/liste_donnees.json" class="external-link">this file</a> which is updated on a daily basis.</p>
 <p><em>New data sources can be added to the package as soon as they are available online. However, this process is not automated. See the <strong><a href="#contributing">Contributing</a></strong> section for suggesting package administrators to add new sources.</em></p>
+</div>
+<div class="section level3">
+<h3 id="ai-assistant-configuration">AI Assistant: configuration<a class="anchor" aria-label="anchor" href="#ai-assistant-configuration"></a>
+</h3>
+<p>With <code>ellmer</code> installed, you can create a chat that searches the local catalogue and, optionally, uses the Insee McpDiffusion MCP server. By default, the chat uses the SSP Cloud OpenAI-compatible API. Set <code>LLM_API_KEY</code> to your token and <code>LLM_API_MODEL</code> to the model name, for example in <code>.Renviron</code>. The endpoint can be configured with <code>LLM_API_URL</code>; its default is <code>https://llm.lab.sspcloud.fr/api</code>.</p>
+<p>You can also pass an existing ellmer chat or another provider through <code>...</code>:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">chat</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/chat_doremifasol.html">chat_doremifasol</a></span><span class="op">(</span></span>
+<span>  chat <span class="op">=</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/chat_openai.html" class="external-link">chat_openai</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  mcp <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Use <code>mcp = FALSE</code> for catalogue-only search without McpDiffusion or <code>mcptools</code>. The McpDiffusion server is beta and its search index may be stale; the chat is instructed to verify dataset identifiers against <code><a href="reference/ld_complet.html">ld_complet()</a></code> before downloading.</p>
+<p>Downloads are not exposed to the model by default. To explicitly allow the model to download data, use:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">chat</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/chat_doremifasol.html">chat_doremifasol</a></span><span class="op">(</span>allow_download <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>Downloaded objects are assigned in the calling R environment under names such as <code>donnees_ds_prenom</code>; existing objects are not overwritten. Values loaded by the local download tool are not returned to the model. MCP observation tools do return their results to the model.</p>
 </div>
 <div class="section level3">
 <h3 id="a-few-examples">A few examples<a class="anchor" aria-label="anchor" href="#a-few-examples"></a>
@@ -175,14 +220,14 @@
 <h4 id="census-data">Census data<a class="anchor" aria-label="anchor" href="#census-data"></a>
 </h4>
 <p>A first example of use of the package is related to the rolling Census implemented in France on a yearly basis. It concerns voluminous data that prove to be hard to load into R’s memory on most of the machines. To adress the data size issue, the package <code>doremifasol</code> makes it possible to resize the data and only imports columns that are of interest for the user. Assume that one is interested in knowing the number of main residences for each municipality on the French territory in 2016, that one will only need three variables from the table <code>logement</code> (dwelling in French), <code>COMMUNE</code> the zip code, <code>IPONDL</code> the weight of the dwelling and <code>CATL</code> indicating the status of occupation:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">donnees_rp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/telechargerDonnees.html">telechargerDonnees</a></span><span class="op">(</span><span class="st">"RP_LOGEMENT"</span>, date <span class="op">=</span> <span class="fl">2016</span>, vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"COMMUNE"</span>, <span class="st">"IPONDL"</span>, <span class="st">"CATL"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level4">
 <h4 id="data-on-income-distribution-and-poverty">Data on income distribution and poverty<a class="anchor" aria-label="anchor" href="#data-on-income-distribution-and-poverty"></a>
 </h4>
 <p>Should you now be interested in data on income distribution, you may download information on income percentiles and poverty rate at the municipality level based on tax data, also knwow as ‘Filosofi’. Those data are update every year. You may fetch these data for year 2017 for instance thanks to the following command:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">donnees_filosofi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/telechargerDonnees.html">telechargerDonnees</a></span><span class="op">(</span><span class="st">"FILOSOFI_DISP_COM_ENS"</span>, date <span class="op">=</span> <span class="fl">2017</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level4">
