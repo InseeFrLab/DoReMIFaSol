@@ -111,6 +111,7 @@ test_that("un libellé MCP absent ne produit pas de NA dans le chat", {
     "inconnu", moteur = "mcp", entries = fixture_catalogue_hybride(), client = client
   )
   expect_equal(resultat$libelle[[1]], "INCONNU_MCP")
+  expect_true(is.character(tools_recherche_hybride()[[1]]@name))
 })
 
 test_that("les réponses MCP mal formées sont explicites", {
