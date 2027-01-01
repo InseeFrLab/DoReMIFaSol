@@ -122,7 +122,18 @@ catalogue_normaliser <- function(entries, source_indices = NULL) {
 
 normaliser_texte <- function(x) {
   x <- tolower(enc2utf8(as.character(x)))
-  x <- iconv(x, from = "UTF-8", to = "ASCII//TRANSLIT")
+  accents <- c(
+    "à" = "a", "á" = "a", "â" = "a", "ä" = "a", "ã" = "a", "å" = "a",
+    "ç" = "c", "è" = "e", "é" = "e", "ê" = "e", "ë" = "e",
+    "ì" = "i", "í" = "i", "î" = "i", "ï" = "i", "ñ" = "n",
+    "ò" = "o", "ó" = "o", "ô" = "o", "ö" = "o", "õ" = "o",
+    "ù" = "u", "ú" = "u", "û" = "u", "ü" = "u", "ý" = "y", "ÿ" = "y"
+  )
+  for (accent in names(accents)) {
+    x <- gsub(accent, accents[[accent]], x, fixed = TRUE, useBytes = TRUE)
+  }
+  x <- gsub("œ", "oe", x, fixed = TRUE, useBytes = TRUE)
+  x <- gsub("æ", "ae", x, fixed = TRUE, useBytes = TRUE)
   x[is.na(x)] <- ""
   trimws(gsub("[^a-z0-9]+", " ", x))
 }
