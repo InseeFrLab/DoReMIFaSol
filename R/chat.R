@@ -191,14 +191,14 @@ tools_catalogue <- function(allow_download = FALSE, envir = parent.frame()) {
 #' @noRd
 tools_recherche_hybride <- function() {
   if (!requireNamespace("ellmer", quietly = TRUE)) {
-    stop("Le package 'ellmer' est nécessaire pour la recherche combinée.", call. = FALSE)
+    stop("Le package 'ellmer' est requis pour la recherche hybride.", call. = FALSE)
   }
   list(ellmer::tool(
     function(question, nombre = 10L) {
       resultat <- rechercherDonnees(question, n = nombre, moteur = "hybride")
       # The ellmer tool returns readable text; the complete data.frame remains
       # available programmatically through rechercherDonnees().
-      if (!nrow(resultat)) return("Aucun resultat.")
+      if (!nrow(resultat)) return("Aucun resultat de recherche.")
       lignes <- vapply(seq_len(nrow(resultat)), function(i) {
         paste(
           c(
@@ -206,7 +206,11 @@ tools_recherche_hybride <- function() {
             if (!is.na(resultat$libelle[[i]]) && nzchar(resultat$libelle[[i]])) {
               resultat$libelle[[i]]
             } else NULL,
-            if (isTRUE(resultat$disponible_telechargement[[i]])) "[telechargeable]" else "[documentaire/non resolu]",
+            if (isTRUE(resultat$disponible_telechargement[[i]])) {
+              "[telechargeable]"
+            } else {
+              "[documentaire/non resolu]"
+            },
             if (!is.na(resultat$code_r[[i]])) resultat$code_r[[i]] else NULL,
             if (!is.na(resultat$diagnostic[[i]])) resultat$diagnostic[[i]] else NULL
           ),
