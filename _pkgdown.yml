@@ -35,6 +35,7 @@ home:
 reference:
   - title: Récupérer des données
     contents:
+      - rechercherDonnees
       - telechargerDonnees
       - telechargerFichier
       - chargerDonnees
