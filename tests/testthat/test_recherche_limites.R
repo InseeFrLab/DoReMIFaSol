@@ -113,12 +113,30 @@ test_that("les outils du chat formatent les résultats et valident leurs entrée
   expect_match(as.character(outil("x")), "A", fixed = TRUE)
   expect_match(as.character(outil("x")), "[telechargeable]", fixed = TRUE)
 
+  testthat::local_mocked_bindings(
+    rechercherDonnees = function(...) data.frame(
+      nom_court = "A", libelle = "Données A",
+      disponible_telechargement = FALSE, code_r = "telechargerDonnees(\"A\")",
+      diagnostic = "Identifiant à vérifier"
+    ),
+    .package = "doremifasol"
+  )
+  texte <- as.character(outil("x"))
+  expect_match(texte, "Données A", fixed = TRUE)
+  expect_match(texte, "[documentaire/non resolu]", fixed = TRUE)
+  expect_match(texte, "telechargerDonnees(\"A\")", fixed = TRUE)
+  expect_match(texte, "Identifiant à vérifier", fixed = TRUE)
+
   expect_error(millesimesAnnexes(""), "one dataset identifier")
   expect_error(telechargerAnnexe("", envir = new.env()), "one dataset identifier")
   expect_error(telechargerAnnexe("A", date = 1, envir = new.env()), "single character")
   expect_error(telechargerAnnexe("A", variables = 1, envir = new.env()), "Variables")
   expect_error(telechargerAnnexe("A", variables = NA_character_, envir = new.env()), "cannot contain NA")
   expect_error(telechargerAnnexe("A", envir = NULL), "must be an environment")
+  expect_error(telechargerAnnexe(NA_character_, envir = new.env()), "one dataset")
+  expect_error(telechargerAnnexe(c("A", "B"), envir = new.env()), "one dataset")
+  expect_error(telechargerAnnexe("A", date = c("2024", "2025"), envir = new.env()), "single character")
+  expect_error(telechargerAnnexe("A", date = NA_character_, envir = new.env()), "single character")
 })
 
 test_that("le téléchargement du chat ne écrase pas et résume les listes", {
@@ -137,4 +155,19 @@ test_that("le téléchargement du chat ne écrase pas et résume les listes", {
     ),
     "will not be overwritten"
   )
+
+  env_variables <- new.env(parent = emptyenv())
+  resultat_variables <- telechargerAnnexe(
+    "a", date = "", variables = list("x", c("y", "z")), envir = env_variables,
+    valider = function(...) invisible(TRUE),
+    telecharger = function(donnees, date, vars) {
+      expect_equal(donnees, "a")
+      expect_null(date)
+      expect_equal(vars, c("x", "y", "z"))
+      data.frame(x = 1)
+    }
+  )
+  expect_match(resultat_variables, '"nom":"A"', fixed = TRUE)
+  expect_match(resultat_variables, '"lignes":1', fixed = TRUE)
+  expect_match(resultat_variables, '"variables":"x"', fixed = TRUE)
 })

@@ -234,6 +234,73 @@ test_that("le telechargement assigne sans ecraser et ne renvoie pas les donnees"
   )
 })
 
+test_that("le chat valide ses arguments et rejette les options inutiles", {
+  skip_if_not_installed("ellmer")
+  expect_error(chat_doremifasol(mcp = NA), "`mcp` must be TRUE or FALSE")
+  expect_error(chat_doremifasol(mcp = c(TRUE, FALSE)), "`mcp` must be TRUE or FALSE")
+  expect_error(chat_doremifasol(allow_download = NA), "`allow_download`")
+  expect_error(chat_doremifasol(allow_download = "oui"), "`allow_download`")
+
+  chat <- suppressWarnings(ellmer::chat_openai(api_key = "test"))
+  expect_error(
+    chat_doremifasol(chat = chat, mcp = FALSE, model = "autre"),
+    "Additional arguments"
+  )
+  expect_error(chat_doremifasol(chat = "invalide", mcp = FALSE), "'ellmer::Chat'")
+})
+
+test_that("le chat enregistre les outils MCP et la recherche hybride", {
+  skip_if_not_installed("ellmer")
+  chat <- suppressWarnings(ellmer::chat_openai(api_key = "test"))
+  testthat::local_mocked_bindings(
+    tools_mcpdiffusion = function(...) list(),
+    tools_recherche_hybride = function(...) list(),
+    .package = "doremifasol"
+  )
+
+  resultat <- chat_doremifasol(chat = chat, mcp = TRUE, mcp_config = "config.json")
+  expect_s3_class(resultat, "Chat")
+})
+
+test_that("les outils du catalogue appellent les fonctions attendues", {
+  skip_if_not_installed("ellmer")
+  testthat::local_mocked_bindings(
+    recherche_catalogue = function(recherche, nombre) {
+      paste(recherche, nombre, sep = " / ")
+    },
+    millesimesAnnexes = function(donnees) paste("millésimes", donnees),
+    telechargerAnnexe = function(donnees, date, variables, envir) {
+      paste("téléchargement", donnees, date, sep = " / ")
+    },
+    .package = "doremifasol"
+  )
+
+  outils <- tools_catalogue(allow_download = TRUE)
+  expect_equal(outils[[1]]("prénoms", 5L), "prénoms / 5")
+  expect_equal(outils[[2]]("ds_prenom"), "millésimes ds_prenom")
+  expect_equal(
+    outils[[3]]("DS_PRENOM", date = "2025"),
+    "téléchargement / DS_PRENOM / 2025"
+  )
+})
+
+test_that("millesimesAnnexes renvoie un JSON avec l’identifiant normalisé", {
+  testthat::local_mocked_bindings(
+    millesimesDisponibles = function(donnees) {
+      expect_equal(donnees, "DS_PRENOM")
+      c("2024", "2025")
+    },
+    .package = "doremifasol"
+  )
+
+  resultat <- jsonlite::fromJSON(
+    millesimesAnnexes("ds_prenom"),
+    simplifyVector = FALSE
+  )
+  expect_equal(resultat$donnees, "DS_PRENOM")
+  expect_equal(unlist(resultat$millesimes), c("2024", "2025"))
+})
+
 test_that("les outils dangereux du serveur Insee sont exclus", {
   exclus <- c("send_feedback", "run_sparql", "RMES_run_sparql", "run_rmes_sparql")
   outils <- list(
