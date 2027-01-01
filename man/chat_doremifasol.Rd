@@ -2,7 +2,7 @@
 % Please edit documentation in R/chat.R
 \name{chat_doremifasol}
 \alias{chat_doremifasol}
-\title{Create an AI chat for Insee datasets}
+\title{Créer un chat d’IA pour les données de l’Insee}
 \usage{
 chat_doremifasol(
   chat = NULL,
@@ -13,38 +13,41 @@ chat_doremifasol(
 )
 }
 \arguments{
-\item{chat}{an existing \link[ellmer:Chat]{ellmer::Chat}, or \code{NULL} to create one with the
-OpenAI-compatible SSP Cloud API. Set \code{LLM_API_KEY} to your token and
-\code{LLM_API_MODEL} to the model name. The endpoint defaults to
-\verb{https://llm.lab.sspcloud.fr/api} and can be overridden with \code{LLM_API_URL}.}
+\item{chat}{un \link[ellmer:Chat]{ellmer::Chat} existant, ou \code{NULL} pour en créer un avec l’API
+compatible OpenAI du SSP Cloud. Définis \code{LLM_API_KEY} avec ton jeton et
+\code{LLM_API_MODEL} avec le nom du modèle. Le point de terminaison utilise par
+défaut \verb{https://llm.lab.sspcloud.fr/api} et peut être remplacé par \code{LLM_API_URL}.}
 
-\item{mcp}{logical: add Insee McpDiffusion tools?}
+\item{mcp}{logique : ajouter les outils Insee McpDiffusion ?}
 
-\item{mcp_config}{path to an \code{\link[mcptools:mcp_tools]{mcptools::mcp_tools()}} configuration file. If
-\code{NULL}, the default Insee McpDiffusion server is used.}
+\item{mcp_config}{chemin du fichier de configuration de
+\code{\link[mcptools:mcp_tools]{mcptools::mcp_tools()}}. Si \code{NULL}, le serveur Insee McpDiffusion par défaut
+est utilisé.}
 
-\item{allow_download}{logical: allow the model to download data? Defaults to
-\code{FALSE} to avoid downloads without explicit user approval.}
+\item{allow_download}{logique : autoriser le modèle à télécharger des données ?
+Par défaut, \code{FALSE} pour éviter les téléchargements sans accord explicite de
+l’utilisateur.}
 
-\item{...}{arguments passed to \code{\link[ellmer:chat_openai_compatible]{ellmer::chat_openai_compatible()}} when
-creating a chat (for example \code{model}, \code{base_url}, or \code{credentials}).}
+\item{...}{arguments transmis à \code{\link[ellmer:chat_openai_compatible]{ellmer::chat_openai_compatible()}} lors de la
+création du chat, par exemple \code{model}, \code{base_url} ou \code{credentials}.}
 }
 \value{
-The \link[ellmer:Chat]{ellmer::Chat}, modified in place.
+Le \link[ellmer:Chat]{ellmer::Chat}, modifié sur place.
 }
 \description{
-Create or extend an \link[ellmer:Chat]{ellmer::Chat} with tools for searching the local
-catalogue, listing vintages, and, when explicitly enabled, downloading data.
-McpDiffusion tools can also be added for observations and metadata.
+Crée ou complète un \link[ellmer:Chat]{ellmer::Chat} avec des outils pour rechercher dans le
+catalogue local, lister les millésimes et, lorsqu’il est explicitement autorisé,
+télécharger des données. Des outils McpDiffusion peuvent également être ajoutés
+pour les observations et les métadonnées.
 }
 \details{
-The local catalogue remains the source of truth for downloads. MCP results
-are never copied automatically into that catalogue.
+Le catalogue local reste la source de référence pour les téléchargements. Les
+résultats MCP ne sont jamais copiés automatiquement dans ce catalogue.
 }
 \examples{
 \dontrun{
 chat <- chat_doremifasol()
-chat$chat("Which datasets contain first names?")
+chat$chat("Quelles données contiennent des prénoms ?")
 chat_local <- chat_doremifasol(mcp = FALSE)
 chat_with_download <- chat_doremifasol(allow_download = TRUE)
 }

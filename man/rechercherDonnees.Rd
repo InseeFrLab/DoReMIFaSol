@@ -2,7 +2,7 @@
 % Please edit documentation in R/rechercheHybride.R
 \name{rechercherDonnees}
 \alias{rechercherDonnees}
-\title{Search Insee data without a language model}
+\title{Rechercher des données Insee sans modèle de langage}
 \usage{
 rechercherDonnees(
   question,
@@ -13,38 +13,38 @@ rechercherDonnees(
 )
 }
 \arguments{
-\item{question}{French description or exact dataset identifier.}
+\item{question}{Description du jeu de données en français ou identifiant exact.}
 
-\item{n}{Maximum number of datasets requested from each engine, between 1 and 20.}
+\item{n}{Nombre maximal de jeux de données demandés à chaque moteur, entre 1 et 20.}
 
-\item{moteur}{\code{"local"}, \code{"mcp"} or \code{"hybride"}. Results from the \code{hybride}
-mode are combined with Reciprocal Rank Fusion (RRF), without comparing raw engine scores.}
+\item{moteur}{\code{"local"}, \code{"hybride"} ou \code{"mcp"}. Les résultats du mode \code{hybride}
+sont combinés par fusion de rangs réciproques (RRF), sans comparer les scores bruts.}
 
-\item{mcp_url}{HTTPS URL of the McpDiffusion MCP server.}
+\item{mcp_url}{URL HTTPS du serveur MCP McpDiffusion.}
 
-\item{...}{Internal test arguments: \code{entries} for a simulated catalogue and
-\code{client} for a simulated MCP client.}
+\item{...}{Arguments internes de test : \code{entries} pour un catalogue simulé et
+\code{client} pour un client MCP simulé.}
 }
 \value{
-A \code{data.frame} with identifiers, labels, reference vintages,
-availability, provenance, engine scores and ranks, links, diagnostics and
-proposed R code. Unresolved MCP references are retained.
+Un \code{data.frame} avec les identifiants, libellés, millésimes de référence,
+la disponibilité, la provenance, les scores et rangs des moteurs, les liens,
+les diagnostics et le code R proposé. Les références MCP non résolues sont conservées.
 }
 \description{
-Search the local doremifasol catalogue, the remote McpDiffusion catalogue,
-or both sources. The \code{local} mode never sends the question to an external
-search service. MCP references are resolved against the local catalogue
-without inventing identifiers or availability.
+Recherche dans le catalogue local de doremifasol, dans le catalogue distant
+McpDiffusion ou dans les deux sources. Le mode \code{local} n’envoie jamais la
+question à un service de recherche externe. Les références MCP sont rapprochées
+du catalogue local sans inventer d’identifiants ni d’information de disponibilité.
 }
 \details{
-RRF uses \code{1 / (60 + rank)} for each engine. Raw scores are not added. If MCP
-is unavailable in \code{hybride} mode, a local fallback is explicitly diagnosed.
-\code{date_ref} is a catalogue reference vintage, not an observation period.
-Proposed R code is never executed.
+La fusion de rangs réciproques utilise \code{1 / (60 + rang)} pour chaque moteur.
+Les scores bruts ne sont pas additionnés. Si MCP est indisponible en mode \code{hybride},
+un repli local est explicitement signalé. \code{date_ref} est un millésime de référence
+du catalogue, et non une période d’observation. Le code R proposé n’est jamais exécuté.
 }
 \examples{
 \dontrun{
-rechercherDonnees("prenoms des nouveau-nes", moteur = "local")
+rechercherDonnees("prénoms des nouveau-nés", moteur = "local")
 rechercherDonnees("RP_LOGEMENT", moteur = "local")
 rechercherDonnees("logements", moteur = "hybride")
 }
