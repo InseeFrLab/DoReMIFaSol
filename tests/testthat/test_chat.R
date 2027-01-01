@@ -58,6 +58,7 @@ test_that("les outils locaux sont enregistrés sans téléchargement par défaut
   noms <- vapply(chat$get_tools(), function(x) x@name, character(1))
   expect_setequal(noms, c("rechercher_donnees", "millesimes_donnees"))
   expect_false("telecharger_donnees" %in% noms)
+  expect_false("rechercher_donnees_hybride" %in% noms)
   expect_match(chat$get_system_prompt(), "local catalogue", fixed = TRUE)
 })
 
@@ -66,6 +67,16 @@ test_that("le téléchargement est un outil opt-in", {
   outils <- tools_catalogue(allow_download = TRUE)
   noms <- vapply(outils, function(x) x@name, character(1))
   expect_true("telecharger_donnees" %in% noms)
+})
+
+test_that("l'outil hybride est optionnel et ne remplace pas les outils existants", {
+  skip_if_not_installed("ellmer")
+  outils <- tools_recherche_hybride()
+  expect_equal(vapply(outils, function(x) x@name, character(1)), "rechercher_donnees_hybride")
+  chat <- suppressWarnings(ellmer::chat_openai(api_key = "test"))
+  chat <- chat_doremifasol(chat = chat, mcp = FALSE)
+  expect_false("rechercher_donnees_hybride" %in%
+                 vapply(chat$get_tools(), function(x) x@name, character(1)))
 })
 
 test_that("la recherche locale retourne du JSON et gère les résultats vides", {

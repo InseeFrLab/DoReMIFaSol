@@ -86,6 +86,10 @@ chat_doremifasol <- function(chat = NULL,
       "Use the local catalogue tools to verify dataset identifiers and vintages."
     ),
     "Never invent a dataset identifier: use a tool result.",
+    "Use the recherche hybride tool for combined local and McpDiffusion catalogue searches;",
+    "keep local search for offline/local-only questions and MCP tools for modalities,",
+    "observations and RMES metadata. Do not treat MCP identifiers as downloadable without",
+    "local resolution and availability validation.",
     paste(
       "Only propose a download when the user explicitly requests it and the",
       "download tool is available."
@@ -104,6 +108,7 @@ chat_doremifasol <- function(chat = NULL,
   ))
   if (mcp) {
     chat$register_tools(tools_mcpdiffusion(config = mcp_config))
+    chat$register_tools(tools_recherche_hybride())
   }
 
   chat
@@ -179,6 +184,51 @@ tools_catalogue <- function(allow_download = FALSE, envir = parent.frame()) {
   }
 
   outils
+}
+
+# Outils de téléchargement du catalogue et de recherche combinée -------------
+
+#' @noRd
+tools_recherche_hybride <- function() {
+  if (!requireNamespace("ellmer", quietly = TRUE)) {
+    stop("Le package 'ellmer' est nécessaire pour la recherche combinée.", call. = FALSE)
+  }
+  list(ellmer::tool(
+    function(question, nombre = 10L) {
+      resultat <- rechercherDonnees(question, n = nombre, moteur = "hybride")
+      # The ellmer tool returns readable text; the complete data.frame remains
+      # available programmatically through rechercherDonnees().
+      if (!nrow(resultat)) return("Aucun resultat.")
+      lignes <- vapply(seq_len(nrow(resultat)), function(i) {
+        paste(
+          c(
+            resultat$nom_court[[i]],
+            if (!is.na(resultat$libelle[[i]]) && nzchar(resultat$libelle[[i]])) {
+              resultat$libelle[[i]]
+            } else NULL,
+            if (isTRUE(resultat$disponible_telechargement[[i]])) "[telechargeable]" else "[documentaire/non resolu]",
+            if (!is.na(resultat$code_r[[i]])) resultat$code_r[[i]] else NULL,
+            if (!is.na(resultat$diagnostic[[i]])) resultat$diagnostic[[i]] else NULL
+          ),
+          collapse = " | "
+        )
+      }, character(1))
+      paste(c("Resultats de recherche hybride :", lignes), collapse = "\n")
+    },
+    name = "rechercher_donnees_hybride",
+    description = paste(
+      "Search the local doremifasol catalogue and the Insee McpDiffusion catalogue,",
+      "resolve MCP identifiers to documented local files, and rank the results.",
+      "Use for combined catalogue searches. Returns identifiers, availability,",
+      "documentation and validated R download code when available; never executes it."
+    ),
+    arguments = list(
+      question = ellmer::type_string("French description or exact dataset identifier."),
+      nombre = ellmer::type_integer(
+        "Maximum number of results, between 1 and 20.", required = FALSE
+      )
+    )
+  ))
 }
 
 #' @noRd
