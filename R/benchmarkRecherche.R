@@ -27,58 +27,115 @@ recherche_catalogue_original <- function(recherche = "",nombre = 10L,entries = l
   catalogue
 }
 
+# Calcule les métriques sur des identifiants uniques, dans l'ordre du moteur.
+benchmark_metrics <- function(resultat, moteur, attendus, n = 5L) {
+  colonne_nom <- if (moteur == "original") "nom" else "nom_court"
+  colonne_usable <- if (moteur == "original") "disponible" else "disponible_telechargement"
+  noms <- if (!is.null(resultat) && colonne_nom %in% names(resultat)) {
+    toupper(as.character(resultat[[colonne_nom]]))
+  } else {
+    character()
+  }
+  garder <- !is.na(noms) & nzchar(noms) & !duplicated(noms)
+  resultat <- resultat[garder, , drop = FALSE]
+  noms <- noms[garder]
+  if (length(noms) > n) {
+    resultat <- utils::head(resultat, n)
+    noms <- utils::head(noms, n)
+  }
+
+  pertinent <- noms %in% attendus
+  premier <- which(pertinent)[1]
+  utilisables <- if (length(noms) && colonne_usable %in% names(resultat)) {
+    mean(!is.na(resultat[[colonne_usable]]) & resultat[[colonne_usable]])
+  } else {
+    NA_real_
+  }
+  non_resolus <- if (length(noms) && "statut_resolution" %in% names(resultat)) {
+    sum(resultat$statut_resolution == "non_resolu", na.rm = TRUE) / length(noms)
+  } else {
+    NA_real_
+  }
+  repli_local <- if (length(noms) && "diagnostic" %in% names(resultat)) {
+    any(grepl("repli local", resultat$diagnostic, fixed = TRUE), na.rm = TRUE)
+  } else {
+    FALSE
+  }
+
+  list(
+    n = length(noms),
+    precision5 = if (length(noms)) sum(pertinent) / length(noms) else 0,
+    rappel5 = if (length(attendus)) sum(pertinent) / length(attendus) else NA_real_,
+    mrr = if (length(premier) && !is.na(premier)) 1 / premier else 0,
+    premier_rang = if (length(premier) && !is.na(premier)) as.integer(premier) else NA_integer_,
+    utilisables = utilisables,
+    non_resolus = non_resolus,
+    repli_local = repli_local
+  )
+}
+
 #' @noRd
-benchmark_recherche <- function(corpus,entries = ld_complet(),client = NULL,n = 5L) {
-  if (!is.data.frame(corpus) || !all(c("id","question","attendus") %in% names(corpus))) stop("Invalid corpus")
+benchmark_synthese <- function(resultats) {
+  evaluees <- resultats[!is.na(resultats$rappel5), , drop = FALSE]
+  if (!nrow(evaluees)) return(data.frame())
+  aggregate(
+    cbind(precision5, rappel5, mrr, temps_secondes) ~ moteur,
+    evaluees,
+    function(x) mean(x, na.rm = TRUE)
+  )
+}
+
+#' @noRd
+benchmark_recherche <- function(corpus, entries = ld_complet(), client = NULL, n = 5L) {
+  if (!is.data.frame(corpus) || !nrow(corpus) ||
+      !all(c("id", "question", "attendus") %in% names(corpus))) {
+    stop("Invalid corpus")
+  }
+  if (!is.numeric(n) || length(n) != 1L || is.na(n) || n < 1 || n > 20 ||
+      n != as.integer(n)) {
+    stop("Invalid n")
+  }
+  n <- as.integer(n)
   resultats <- list()
-  if (!is.null(client) && is.function(client$connect)) client$connect()
+  if (!is.null(client) && is.function(client$connect)) {
+    tryCatch(client$connect(), error = function(e) NULL)
+  }
+
   for (i in seq_len(nrow(corpus))) {
     question <- corpus$question[[i]]
-    attendus <- toupper(strsplit(corpus$attendus[[i]] %||% "", ";", fixed=TRUE)[[1]])
-    attendus <- attendus[nzchar(attendus)]
-    for (moteur in c("original","local","hybride")) {
+    attendus <- toupper(strsplit(corpus$attendus[[i]] %||% "", ";", fixed = TRUE)[[1]])
+    attendus <- attendus[!is.na(attendus) & nzchar(trimws(attendus))]
+    attendus <- trimws(attendus)
+
+    for (moteur in c("original", "local", "hybride")) {
       debut <- proc.time()[["elapsed"]]
-      erreur <- NULL
-      if (moteur == "original") {
-        resultat <- recherche_catalogue_original(question,n,entries)
-        noms <- resultat$nom
-        usable <- resultat$disponible
-      } else if (moteur == "local") {
-        resultat <- rechercherDonnees(question,n=n,moteur="local",entries=entries)
-        noms <- resultat$nom_court
-        usable <- resultat$disponible_telechargement
-      } else {
-        if (is.null(client)) {
-          resultat <- rechercherDonnees(question,n=n,moteur="hybride",entries=entries)
+      erreur <- NA_character_
+      resultat <- tryCatch({
+        if (moteur == "original") {
+          recherche_catalogue_original(question, n, entries)
         } else {
-          resultat <- rechercherDonnees(question,n=n,moteur="hybride",entries=entries,client=client)
+          arguments <- list(
+            question, n = n, moteur = moteur, entries = entries,
+            code_telechargement = FALSE
+          )
+          if (moteur == "hybride" && !is.null(client)) arguments$client <- client
+          do.call(rechercherDonnees, arguments)
         }
-        noms <- resultat$nom_court
-        usable <- resultat$disponible_telechargement
-      }
-      temps <- proc.time()[["elapsed"]]-debut
-      resultat <- utils::head(resultat, 5L)
-      if (moteur == "original") {
-        noms <- resultat$nom
-        usable <- resultat$disponible
-      } else {
-        noms <- resultat$nom_court
-        usable <- resultat$disponible_telechargement
-      }
-      pertinent <- toupper(noms) %in% attendus
-      premier <- which(pertinent)[1]
-      resultats[[length(resultats)+1L]] <- data.frame(
-        id=corpus$id[[i]],question=question,moteur=moteur,n=length(noms),
-        precision5=if(length(noms))sum(pertinent)/5 else 0,
-        rappel5=if(length(attendus))sum(pertinent)/length(attendus) else NA_real_,
-        premier_rang=if(is.na(premier))Inf else premier,
-        utilisables=if(length(noms))mean(!is.na(usable) & usable) else NA_real_,
-        non_resolus=if(length(noms) && "statut_resolution" %in% names(resultat))sum(resultat$statut_resolution=="non_resolu",na.rm=TRUE)/length(noms) else NA_real_,
-        repli_local=if(length(noms) && "diagnostic" %in% names(resultat))any(grepl("repli local", resultat$diagnostic, fixed=TRUE)) else FALSE,
-        temps_secondes=temps,erreur=if(is.null(erreur))NA_character_ else erreur,
-        stringsAsFactors=FALSE
-      )
+      }, error = function(e) {
+        erreur <<- conditionMessage(e)
+        NULL
+      })
+      temps <- proc.time()[["elapsed"]] - debut
+      metriques <- benchmark_metrics(resultat, moteur, attendus, n = n)
+      resultats[[length(resultats) + 1L]] <- do.call(data.frame, c(
+        list(id = corpus$id[[i]], question = question, moteur = moteur),
+        metriques,
+        list(
+          temps_secondes = temps, erreur = erreur,
+          stringsAsFactors = FALSE
+        )
+      ))
     }
   }
-  do.call(rbind,resultats)
+  do.call(rbind, resultats)
 }

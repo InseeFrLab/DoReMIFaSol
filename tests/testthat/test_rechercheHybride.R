@@ -59,6 +59,29 @@ test_that("le mode hybride fusionne les rangs sansAdditionner les scores", {
   expect_equal(ligne$score_mcp, 0)
 })
 
+test_that("un identifiant exact reste premier après la fusion hybride", {
+  client <- new.env(parent = emptyenv())
+  client$request <- function(method, params) {
+    list(structuredContent = list(results = list(
+      list(dataset_id = "DS_PRENOM", dataset_description = list(content = "Prénoms")),
+      list(dataset_id = "RP_LOGEMENT", dataset_description = list(content = "Logements"))
+    )))
+  }
+  resultat <- rechercherDonnees(
+    "RP_LOGEMENT", moteur = "hybride", entries = fixture_catalogue_hybride(),
+    client = client
+  )
+  expect_equal(resultat$nom_court[[1]], "RP_LOGEMENT")
+  expect_equal(resultat$rang_local[[1]], 1L)
+  expect_equal(resultat$rang_mcp[[1]], 2L)
+
+  mcp <- rechercherDonnees(
+    "RP_LOGEMENT", moteur = "mcp", entries = fixture_catalogue_hybride(),
+    client = client
+  )
+  expect_equal(mcp$nom_court[[1]], "RP_LOGEMENT")
+})
+
 test_that("les scores MCP nuls et absents restent numériques ou NA", {
   resultat <- rechercherDonnees(
     "prénoms", moteur = "mcp", entries = fixture_catalogue_hybride(),
@@ -146,6 +169,21 @@ test_that("le code généré est littéral, validé et jamais exécuté", {
   expect_true(is.na(generer_code_telechargement(
     resultat, date = "2024", valider = function(...) list(nom = "RP_LOGEMENT", api_rest = FALSE)
   )))
+})
+
+test_that("le benchmark peut désactiver la génération de code", {
+  resultat <- rechercherDonnees(
+    "RP_LOGEMENT", moteur = "local", entries = fixture_catalogue_hybride(),
+    code_telechargement = FALSE
+  )
+  expect_true(all(is.na(resultat$code_r)))
+  expect_error(
+    rechercherDonnees(
+      "RP_LOGEMENT", moteur = "local", entries = fixture_catalogue_hybride(),
+      code_telechargement = NA
+    ),
+    "code_telechargement"
+  )
 })
 
 test_that("un millésime ambigu ne produit pas de code validé", {

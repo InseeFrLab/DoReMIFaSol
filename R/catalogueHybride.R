@@ -223,6 +223,10 @@ recherche_catalogue_structuree <- function(recherche = "", nombre = 10L,
   garder <- garder[order(-scores[garder], catalogue$nom_normalise[garder])]
   catalogue <- catalogue[garder, , drop = FALSE]
   catalogue$score_local <- scores[garder]
+  exact <- which(normaliser_texte(catalogue$nom) == requete_normalisee)
+  if (length(exact)) {
+    catalogue <- catalogue[c(exact, setdiff(seq_len(nrow(catalogue)), exact)), , drop = FALSE]
+  }
   catalogue$rang_local <- seq_len(nrow(catalogue))
   catalogue[seq_len(min(as.integer(nombre), nrow(catalogue))), , drop = FALSE]
 }

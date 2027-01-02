@@ -9,6 +9,7 @@ rechercherDonnees(
   n = 10L,
   moteur = c("local", "hybride", "mcp"),
   mcp_url = "https://mcpdiffusion.lab.sspcloud.fr/mcp",
+  code_telechargement = TRUE,
   ...
 )
 }
@@ -21,6 +22,9 @@ rechercherDonnees(
 sont combinés par fusion de rangs réciproques (RRF), sans comparer les scores bruts.}
 
 \item{mcp_url}{URL HTTPS du serveur MCP McpDiffusion.}
+
+\item{code_telechargement}{logique : générer le code R de téléchargement ?
+À \code{FALSE} pour les recherches qui serviraient uniquement à classer les résultats.}
 
 \item{...}{Arguments internes de test : \code{entries} pour un catalogue simulé et
 \code{client} pour un client MCP simulé.}
@@ -39,7 +43,8 @@ du catalogue local sans inventer d’identifiants ni d’information de disponib
 \details{
 La fusion de rangs réciproques utilise \code{1 / (60 + rang)} pour chaque moteur.
 Les scores bruts ne sont pas additionnés. Si MCP est indisponible en mode \code{hybride},
-un repli local est explicitement signalé. \code{date_ref} est un millésime de référence
+un repli local est explicitement signalé. Un identifiant exact dans la question est
+placé en première position après la fusion. \code{date_ref} est un millésime de référence
 du catalogue, et non une période d’observation. Le code R proposé n’est jamais exécuté.
 }
 \examples{

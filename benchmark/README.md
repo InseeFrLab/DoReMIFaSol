@@ -10,10 +10,11 @@ attendus et leur nature (téléchargeable, documentaire ou indisponible).
 
 Les métriques sont calculées à `n = 5` :
 
-- précision@5 = résultats pertinents dans les cinq premiers / nombre de résultats
-  retournés (ou 0 si aucun résultat) ;
-- rappel@5 = résultats pertinents / nombre d'identifiants attendus ;
-- premier rang pertinent, `Inf` si aucun ;
+- précision@5 = identifiants pertinents et uniques dans les cinq premiers / nombre
+  d'identifiants uniques retenus (ou 0 si aucun résultat) ;
+- rappel@5 = identifiants pertinents et uniques / nombre d'identifiants attendus ;
+- reciprocal rank du premier résultat pertinent (`0` si aucun) et son rang, `NA` si aucun ;
+- moyenne de reciprocal rank (MRR) dans la synthèse, plutôt qu'une moyenne des rangs ;
 - part des résultats marqués téléchargeables dans le catalogue local ;
 - part des identifiants MCP non résolus ;
 - temps écoulé en secondes, avec indication des replis locaux MCP.
@@ -46,8 +47,11 @@ Rscript benchmark/run-benchmark.R
 ```
 
 Le script charge le catalogue avec `ld_complet()`, initialise le client MCP une
-fois et sauvegarde les résultats partiels après chaque requête. Le mode hybride
-peut basculer vers le local en cas d'indisponibilité MCP ; la colonne `repli_local`
+fois et calcule chaque requête une seule fois via `benchmark_recherche()`. Les
+résultats sont dédupliqués par identifiant avant le calcul `@5`, et la génération
+du code de téléchargement est désactivée pendant le benchmarking. Le mode hybride
+peut basculer vers le local en cas d'indisponibilité MCP ; les erreurs par moteur sont
+enregistrées dans `erreur` sans interrompre les autres moteurs. La colonne `repli_local`
 permet de l'identifier. Les résultats ne doivent pas être présentés comme une
 comparaison MCP si ce repli est actif.
 

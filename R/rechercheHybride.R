@@ -12,6 +12,8 @@
 #' @param moteur `"local"`, `"hybride"` ou `"mcp"`. Les résultats du mode `hybride`
 #'   sont combinés par fusion de rangs réciproques (RRF), sans comparer les scores bruts.
 #' @param mcp_url URL HTTPS du serveur MCP McpDiffusion.
+#' @param code_telechargement logique : générer le code R de téléchargement ?
+#'   À `FALSE` pour les recherches qui serviraient uniquement à classer les résultats.
 #' @param ... Arguments internes de test : `entries` pour un catalogue simulé et
 #'   `client` pour un client MCP simulé.
 #'
@@ -22,7 +24,8 @@
 #' @details
 #' La fusion de rangs réciproques utilise `1 / (60 + rang)` pour chaque moteur.
 #' Les scores bruts ne sont pas additionnés. Si MCP est indisponible en mode `hybride`,
-#' un repli local est explicitement signalé. `date_ref` est un millésime de référence
+#' un repli local est explicitement signalé. Un identifiant exact dans la question est
+#' placé en première position après la fusion. `date_ref` est un millésime de référence
 #' du catalogue, et non une période d’observation. Le code R proposé n’est jamais exécuté.
 #'
 #' @export
@@ -36,6 +39,7 @@ rechercherDonnees <- function(question,
                               n = 10L,
                               moteur = c("local", "hybride", "mcp"),
                               mcp_url = "https://mcpdiffusion.lab.sspcloud.fr/mcp",
+                              code_telechargement = TRUE,
                               ...) {
   moteur <- match.arg(moteur)
   if (!is.character(question) || length(question) != 1L || is.na(question) ||
@@ -47,6 +51,10 @@ rechercherDonnees <- function(question,
     stop("`n` must be an integer between 1 and 20.", call. = FALSE)
   }
   arguments <- list(...)
+  if (length(code_telechargement) != 1L || is.na(code_telechargement) ||
+      !is.logical(code_telechargement)) {
+    stop("`code_telechargement` must be TRUE or FALSE.", call. = FALSE)
+  }
   if (length(setdiff(names(arguments), c("entries", "client")))) {
     stop("Unknown arguments.", call. = FALSE)
   }
@@ -58,7 +66,10 @@ rechercherDonnees <- function(question,
     question, nombre = as.integer(n), entries = entries
   )
   attr(local, "entries") <- entries
-  local <- formater_resultats_recherche(local, moteur = "local", entries = entries)
+  local <- formater_resultats_recherche(
+    local, moteur = "local", entries = entries,
+    code_telechargement = code_telechargement
+  )
   if (moteur == "local") return(local)
 
   if (is.null(client)) client <- mcpdiffusion_client(mcp_url)
@@ -81,11 +92,25 @@ rechercherDonnees <- function(question,
   }
 
   attr(mcp, "entries") <- entries
-  mcp <- formater_resultats_recherche(mcp, moteur = "mcp", entries = entries)
-  if (moteur == "mcp") return(mcp)
-  fusion <- fusionner_rrf(local, mcp)
+  mcp <- formater_resultats_recherche(
+    mcp, moteur = "mcp", entries = entries,
+    code_telechargement = code_telechargement
+  )
+  if (moteur == "mcp") {
+    if (nzchar(normaliser_texte(question))) {
+      exact <- which(normaliser_texte(mcp$nom_court) == normaliser_texte(question))
+      if (length(exact)) {
+        mcp <- mcp[c(exact, setdiff(seq_len(nrow(mcp)), exact)), , drop = FALSE]
+      }
+    }
+    return(mcp)
+  }
+  fusion <- fusionner_rrf(local, mcp, question = question)
   attr(fusion, "entries") <- entries
-  formater_resultats_recherche(fusion, moteur = "hybride", entries = entries)
+  formater_resultats_recherche(
+    fusion, moteur = "hybride", entries = entries,
+    code_telechargement = code_telechargement
+  )
 }
 
 # Common result schema: one row per local file or unresolved MCP reference.
@@ -247,7 +272,7 @@ mcpdiffusion_parse_result <- function(reponse) {
   resultat
 }
 
-fusionner_rrf <- function(local, mcp, k = 60) {
+fusionner_rrf <- function(local, mcp, k = 60, question = NULL) {
   if (!nrow(local) && !nrow(mcp)) return(schema_recherche())
   # Keep one row per file. The MCP rank is the dataset rank shared by all
   # files resolved from that dataset.
@@ -310,13 +335,20 @@ fusionner_rrf <- function(local, mcp, k = 60) {
   if (!length(records)) return(schema_recherche())
   resultat <- do.call(rbind, records)
   resultat <- resultat[order(-resultat$score_rrf, resultat$nom_court), , drop = FALSE]
+  if (!is.null(question) && nzchar(normaliser_texte(question))) {
+    exact <- which(normaliser_texte(resultat$nom_court) == normaliser_texte(question))
+    if (length(exact)) {
+      resultat <- resultat[c(exact, setdiff(seq_len(nrow(resultat)), exact)), , drop = FALSE]
+    }
+  }
   rownames(resultat) <- NULL
   resultat
 }
 
 formater_resultats_recherche <- function(resultat,
                                          moteur = c("local", "mcp", "hybride"),
-                                         entries = NULL) {
+                                         entries = NULL,
+                                         code_telechargement = TRUE) {
   moteur <- match.arg(moteur)
   if (!nrow(resultat)) return(schema_recherche())
   if (is.null(resultat$nom_court)) resultat$nom_court <- resultat$nom
@@ -325,11 +357,15 @@ formater_resultats_recherche <- function(resultat,
   for (colonne in setdiff(names(schema_recherche()), names(resultat))) {
     resultat[[colonne]] <- NA
   }
-  resultat$code_r <- vapply(seq_len(nrow(resultat)), function(i) {
-    generer_code_telechargement(
-      resultat[i, , drop = FALSE], valider = infosDonnees, entries = entries
-    )
-  }, character(1))
+  resultat$code_r <- if (isTRUE(code_telechargement)) {
+    vapply(seq_len(nrow(resultat)), function(i) {
+      generer_code_telechargement(
+        resultat[i, , drop = FALSE], valider = infosDonnees, entries = entries
+      )
+    }, character(1))
+  } else {
+    rep(NA_character_, nrow(resultat))
+  }
   rownames(resultat) <- NULL
   resultat[, names(schema_recherche()), drop = FALSE]
 }
